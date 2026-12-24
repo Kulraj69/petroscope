@@ -1,4 +1,24 @@
 # PETROSCOPE
+
+**[Forecasts and actual outcomes](RESULTS.md)** · [Frozen scores](monitoring/outcomes.json) · [Weekly drivers](monitoring/signals.csv)
+
+The daily job issues a separate extended model and publishes results in this repository and the Actions summary. Run python run.py, python signals.py, then python scorecard.py locally. Existing issues are preserved. Read the original and extended rows side by side before deciding whether to switch models.
+
+## Additional inputs
+
+The extended regression adds weekly changes in six US EIA series, the Brent minus WTI spread and a rough US flow balance (production plus imports less exports and refinery inputs). The balance excludes statistical adjustments and reserve transfers. Each week uses only observations through its labeled origin. Historical release timing and revisions remain limitations. Neither model uses satellite brightness.
+
+| EIA series | Measure | Why track it |
+|---|---|---|
+| [WCESTUS1](https://www.eia.gov/dnav/pet/hist_xls/WCESTUS1w.xls) | Commercial crude stocks, thousand barrels | Compare Cushing with national storage |
+| [WCRFPUS2](https://www.eia.gov/dnav/pet/hist_xls/WCRFPUS2w.xls) | Production, thousand bbl/day | Domestic supply changes |
+| [WCRIMUS2](https://www.eia.gov/dnav/pet/hist_xls/WCRIMUS2w.xls) | Imports, thousand bbl/day | Inbound supply |
+| [WCREXUS2](https://www.eia.gov/dnav/pet/hist_xls/WCREXUS2w.xls) | Exports, thousand bbl/day | Outbound demand |
+| [WCRRIUS2](https://www.eia.gov/dnav/pet/hist_xls/WCRRIUS2w.xls) | Refinery inputs, thousand bbl/day | Crude consumption |
+| [WPULEUS3](https://www.eia.gov/dnav/pet/hist_xls/WPULEUS3w.xls) | Refinery utilization, percent | Maintenance or disruption |
+| [RBRTE](https://www.eia.gov/dnav/pet/hist_xls/RBRTEw.xls) | Brent, USD/bbl | International price pressure |
+
+Next experiments, in priority order, are front-month versus second-month WTI futures spreads, timestamped pipeline outages and flows around Cushing, Gulf Coast hurricane disruptions, and OPEC+ production surprises. Archive observations at first availability. Test each separately against matched-date persistence and the original model before adding combinations.
 ## Hosted observatory
 
 [Open the private dashboard](https://petroscope-cushing.kulraj-1343.chatgpt.site) · [Daily collector](https://github.com/Kulraj69/petroscope/actions/workflows/observe.yml)
