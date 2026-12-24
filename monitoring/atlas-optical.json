@@ -1,0 +1,34 @@
+{
+  "checked": 1798123526,
+  "public_digest": "f8a34051a6899467a4d4306e7312437526046b74015bf41ed9d56a87a0debea9",
+  "rows": [
+    {
+      "evidence": "1ace0f31cfd7f441491c1e7f3c054193d795f549f7ebf7da7398cf438cc887d9",
+      "issued": 1798123526,
+      "optical": {
+        "change": 3,
+        "checked": 1798122646,
+        "covered": 19,
+        "latest": "2026-12-19",
+        "prior": "2026-12-14"
+      },
+      "primary": 0.21930899289389855,
+      "start": "2027-01-02",
+      "storage": 0.27991505349995915,
+      "target": "2027-01-08",
+      "training": 0
+    }
+  ],
+  "score": {
+    "brier": {
+      "augmented": null,
+      "primary": null,
+      "storage": null
+    },
+    "pairs": 0,
+    "resolved": 0,
+    "warmup": 12
+  },
+  "status": "Collecting optical examples",
+  "version": "atlas-optical-v1"
+}
