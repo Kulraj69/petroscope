@@ -1,6 +1,6 @@
 {
-  "checked": 1798123526,
-  "public_digest": "f8a34051a6899467a4d4306e7312437526046b74015bf41ed9d56a87a0debea9",
+  "checked": 1798156071,
+  "public_digest": "d0b2b9b2cdee2929581d70f53571d03e953f9a2b51d3ee8bb82dae8c218f6d90",
   "rows": [
     {
       "evidence": "1ace0f31cfd7f441491c1e7f3c054193d795f549f7ebf7da7398cf438cc887d9",
@@ -29,6 +29,6 @@
     "resolved": 0,
     "warmup": 12
   },
-  "status": "Collecting optical examples",
+  "status": "Waiting for another eligible issue",
   "version": "atlas-optical-v1"
 }
