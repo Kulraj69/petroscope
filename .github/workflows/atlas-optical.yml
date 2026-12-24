@@ -1,0 +1,31 @@
+name: Match optical observations to Rehoboam
+on:
+  schedule:
+    - cron: '47 7,19 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['atlas_bridge.py', 'test_atlas_bridge.py', '.github/workflows/atlas-optical.yml']
+concurrency:
+  group: cushing
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  pair:
+    if: github.repository == 'Kulraj69/petroscope' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - run: python3 -m unittest test_atlas_bridge
+      - run: python3 atlas_bridge.py
+      - name: Preserve private observations and pair scores
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- monitoring/atlas-optical.json
+          git diff --cached --quiet || git commit -m "Pair public Rehoboam issues with private optical observations"
+          git push origin HEAD:main

@@ -1,4 +1,6 @@
 # PETROSCOPE
+
+[Rehoboam optical experiment](ATLAS.md) · [Private matched observations](monitoring/atlas-optical.json)
 **[2025 forecast replay](research/README.md)** · [Weekly predictions](research/2025.csv) · [Training history since 2004](research/training.csv)
 
 
