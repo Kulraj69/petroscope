@@ -1,6 +1,13 @@
 # PETROSCOPE
 
-[Rehoboam optical experiment](ATLAS.md) · [Private matched observations](monitoring/atlas-optical.json)
+Open-source research on weekly crude oil prices, Cushing inventories and optical changes at 19 tank locations. Compare forecasts with observed outcomes and reproduce the historical experiments on a CPU.
+
+[MIT license](LICENSE) · [Contribute](CONTRIBUTING.md) · [Run locally](#run-locally)
+
+The MIT license covers original software and documentation. External data and imagery retain their source terms. Credit the US Energy Information Administration for market data, USDA NAIP via USGS for the aerial reference and Esri World Imagery / Vantor for remotely displayed map tiles. Contains modified Copernicus Sentinel data (2026) via Microsoft Planetary Computer. The optical series measures brightness. The WTI and inventory models use EIA data.
+
+
+[Rehoboam optical experiment](ATLAS.md) · [Matched observations](monitoring/atlas-optical.json)
 **[2025 forecast replay](research/README.md)** · [Weekly predictions](research/2025.csv) · [Training history since 2004](research/training.csv)
 
 
