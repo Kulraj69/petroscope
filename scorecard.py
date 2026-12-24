@@ -45,6 +45,7 @@ def publish():
                 rows.extend(score(r,observations,frozen,now) for r in json.loads(path.read_text()))
     output.write_text(json.dumps(dict(first_seen=frozen,forecasts=rows),indent=2))
     lines=['# PETROSCOPE | Forecast record','',
+           '[2025 historical replay](research/README.md) · [Weekly predictions](research/2025.csv)','',
            f'Latest joint EIA week **{dates[-1]}** · [Machine-readable record](monitoring/outcomes.json) · [Archived issues](runs)','',
            'WTI is the weekly average in USD per barrel. Stocks are Cushing ending inventory in million barrels. Lower mean absolute error (MAE) wins.','',
            '## Forward results','',

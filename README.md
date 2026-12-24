@@ -1,4 +1,6 @@
 # PETROSCOPE
+**[2025 forecast replay](research/README.md)** · [Weekly predictions](research/2025.csv) · [Training history since 2004](research/training.csv)
+
 
 **[Forecasts and actual outcomes](RESULTS.md)** · [Frozen scores](monitoring/outcomes.json) · [Weekly drivers](monitoring/signals.csv)
 

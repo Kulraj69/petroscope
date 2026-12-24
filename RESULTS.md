@@ -1,5 +1,7 @@
 # PETROSCOPE | Forecast record
 
+[2025 historical replay](research/README.md) · [Weekly predictions](research/2025.csv)
+
 Latest joint EIA week **2026-12-18** · [Machine-readable record](monitoring/outcomes.json) · [Archived issues](runs)
 
 WTI is the weekly average in USD per barrel. Stocks are Cushing ending inventory in million barrels. Lower mean absolute error (MAE) wins.

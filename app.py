@@ -35,15 +35,15 @@ def satellite(dates, path="panel.csv"):
     return np.array(result)
 
 
-def forecast(dates, y, col, horizon, panel=None):
+def forecast(dates, y, col, horizon, panel=None, *, window=260):
     # Index i is the most recently published joint week.
     x = np.column_stack([y - np.roll(y, k, axis=0) for k in (1,4)])
     if panel is not None:
         x = np.column_stack([x, panel])
     history = []
     for i in range(4, len(y)):
-        idx = np.arange(max(4,i-horizon-259), i-horizon+1)
-        idx = idx[np.isfinite(x[idx]).all(axis=1)]
+        idx = np.arange(max(4,i-horizon-window+1), i-horizon+1)
+        idx = idx[np.isfinite(x[idx]).all(axis=1) & np.isfinite(y[idx+horizon,col])]
         if len(idx) < 104 or not np.isfinite(x[i]).all():
             continue
         mu, scale = x[idx].mean(0), x[idx].std(0).clip(1e-8)
