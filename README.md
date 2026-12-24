@@ -32,13 +32,13 @@ The extended regression adds weekly changes in six US EIA series, the Brent minu
 Next experiments, in priority order, are front-month versus second-month WTI futures spreads, timestamped pipeline outages and flows around Cushing, Gulf Coast hurricane disruptions, and OPEC+ production surprises. Archive observations at first availability. Test each separately against matched-date persistence and the original model before adding combinations.
 ## Hosted observatory
 
-[Open the private dashboard](https://petroscope-cushing.kulraj-1343.chatgpt.site) · [Daily collector](https://github.com/Kulraj69/petroscope/actions/workflows/observe.yml)
+[Open the public dashboard](https://petroscope-cushing.kulraj-1343.chatgpt.site) · [Daily collector](https://github.com/Kulraj69/petroscope/actions/workflows/observe.yml)
 
 GitHub Actions checks at 06:27 UTC daily, subject to runner delays. Use Run workflow for a manual refresh. The collector updates EIA history, archives first-issued predictions, checks Esri imagery metadata, and reads Microsoft Planetary Computer Sentinel-2 L2A pixels over 19 manually selected Cushing tank footprints. It commits monitoring/current.json. The dashboard requests this file on load, on Sync and hourly while visible. The fallback data is explicitly labeled as a saved snapshot.
 
 The WorldView detail layer streams Esri World Imagery tiles for visual reference. The site's center metadata identified Vantor WV02, 0.5 m, 2022-01-24 at launch. This is an archive, with no guaranteed refresh. The reference image is USDA NAIP served by USGS. The collector uses Copernicus Sentinel-2 data at 10 m, selecting up to six recent candidates under 40% tile cloud cover and excluding pixels outside SCL 4 or 5. It requires five valid pixels and 80% coverage per disk. Mean visual RGB is a descriptive indicator affected by illumination, clouds, snow, viewing angles and registration. It cannot establish fill or oil volume. Only EIA series feed the hosted models. Never use brightness as a substitute for calibrated volume.
 
-The dashboard source is in dashboard/. Build with python bundle.py then bash scripts/build.sh and node scripts/validate-artifact.mjs from that directory. The production server requires a Sites read-only GitHub binding. The Python API below remains available for local experiments on properly licensed, calibrated images.
+The dashboard source is in dashboard/. Build with python bundle.py then bash scripts/build.sh and node scripts/validate-artifact.mjs from that directory. The public dashboard reads monitoring/current.json and monitoring/outcomes.json without credentials. It labels saved data when a feed fails. The Python API below remains available for local experiments on properly licensed, calibrated images.
 
 A local research dashboard for one question. Can changes in floating-roof tank levels improve estimates of Cushing crude stocks and, eventually, WTI prices?
 
@@ -102,6 +102,6 @@ Each Friday label t denotes the last joint observation, assumed known by the end
 | 5 | Build capacity-weighted weekly panel and experiment with orbit-matched Sentinel-1 changes | Track coverage and sensor drift. If history is insufficient, collect forward observations and keep baseline active |
 | 6 | Replay stocks using identical dates and training windows with and without imagery | Reserve final 52 eligible weeks. Require lower MAE and a block-bootstrap improvement interval above zero |
 | 7 | Feed only out-of-sample inventory surprises to WTI models. Test weather and freight separately | Compare with persistence and price-only models on matching dates. Report failures and interval coverage |
-| 8 | Schedule ingestion, store immutable predictions and outcomes in SQLite, publish a read-only dashboard behind authentication | Simulate feed outages, mark stale inputs, prevent duplicate forecasts and retain rollback snapshots |
+| 8 | Schedule ingestion, store immutable predictions and outcomes in SQLite, maintain the public read-only dashboard | Simulate feed outages, mark stale inputs, prevent duplicate forecasts and retain rollback snapshots |
 
 Start with the public data and CPU models. Before buying imagery, verify archive depth, redistribution rights, usable roof count and cost per valid observation. If roof measurement fails, retain the inventory baseline and test regional radar changes separately. Expand to other hubs only after a second independent evaluation.

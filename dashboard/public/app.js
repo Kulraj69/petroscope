@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id), say=(id,v)=>$(id).textContent=v
-let data,layer='base',index=0
+let data,layer='sent',index=0
 const nameOf=i=>'Tank '+String(i+1).padStart(2,'0')
 function map(){
  const box=$('map'); box.replaceChildren()
@@ -70,21 +70,39 @@ function render(d){
  $('download').href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}))
  map();bars();forecast()
 }
-async function sync(){
- say('status','Checking GitHub…')
- try{
-  const response=await fetch('/sync',{method:'POST'})
-  const r=await response.json()
-  if(r.status!=='success'){
-   say('status','Saved snapshot · '+(r.status||'sync unavailable'))
-   return
+function results(d){
+ const rows=d.forecasts
+ const done=rows.filter(r=>Number.isFinite(r.error))
+ say('summary',done.length+' scored · '+rows.filter(r=>r.status==='Pending').length+' pending · '+done.filter(r=>r.status==='Win').length+' wins')
+ $('rows').replaceChildren()
+ const fmt=n=>Number.isFinite(n)?n.toFixed(3):'—'
+ for(const r of rows){
+  const tr=$('rows').insertRow()
+  for(const val of [r.series,r.issued.slice(0,10),r.target,fmt(r.forecast),fmt(r.actual),fmt(r.error),r.status]){
+   const cell=tr.insertCell();cell.textContent=val
+   if(val==='Win')cell.style.color='#8bedd0'
+   if(val==='Pending'||val==='Loss')cell.style.color='#ffca7b'
   }
-  const d=r.data
-  render(d);say('status',Date.now()-Date.parse(d.updated)>36*3600000?'GitHub · overdue':'GitHub · synced')
- }catch{say('status','Saved snapshot · sync unavailable')}
+ }
+}
+async function read(path){
+ const r=await fetch(path,{credentials:'omit',signal:AbortSignal.timeout(13000)})
+ if(!r.ok)throw Error('Feed unavailable')
+ return r.json()
+}
+async function feed(file){
+ try{return await read('/'+(file==='current'?'current':'outcomes-live')+'.json')}
+ catch{return read('https://raw.githubusercontent.com/Kulraj69/petroscope/main/monitoring/'+file+'.json')}
+}
+async function sync(){
+ say('status','Checking public feeds…')
+ const [c,o]=await Promise.allSettled([feed('current'),feed('outcomes')])
+ if(c.status==='fulfilled')render(c.value)
+ if(o.status==='fulfilled')results(o.value)
+ say('status',c.status!=='fulfilled'?'Saved imagery · feed unavailable':o.status!=='fulfilled'?'Saved outcomes · feed unavailable':Date.now()-Date.parse(data.updated)>36*3600000?'Collector overdue':'Public feeds synced')
 }
 for(const l of ['base','sent','wv'])$(l).onclick=()=>{layer=l;map()}
 $('tank').onchange=()=>{index=+$('tank').value;map();bars()}
 $('day').onchange=bars;$('market').onchange=forecast;$('sync').onclick=sync
-fetch('snapshot.json').then(r=>r.json()).then(render).then(sync)
+Promise.allSettled([read('/snapshot.json').then(render),read('/outcomes.json').then(results)]).then(sync)
 setInterval(()=>{if(!document.hidden)sync()},3600000)
