@@ -1,0 +1,40 @@
+name: Observe Cushing
+on:
+  schedule:
+    - cron: '27 6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['monitor.py', '.github/workflows/observe.yml']
+permissions:
+  contents: write
+concurrency:
+  group: cushing
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m unittest
+      - id: eia
+        continue-on-error: true
+        run: python run.py
+      - run: python monitor.py
+      - name: Save readings and first issued forecasts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add weekly.csv monitoring/current.json
+          if [ -d runs ]; then
+            find runs -type f \( -name issued.json -o -name input.csv -o -name scenes.json \) -exec git add -f {} +
+          fi
+          git diff --cached --quiet || (git commit -m "Refresh Cushing observations and EIA estimates" && git push)
+      - if: steps.eia.outcome == 'failure'
+        run: exit 1
