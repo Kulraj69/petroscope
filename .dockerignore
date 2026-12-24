@@ -1,0 +1,5 @@
+*
+!*.py
+!index.html
+!weekly.csv
+!requirements.txt

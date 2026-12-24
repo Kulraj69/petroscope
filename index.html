@@ -20,7 +20,7 @@ svg{width:100%} a{display:inline-block;margin:5px;font-size:13px}
 <small>━ OBSERVED &nbsp; <span style="color:#ffc079">━ FORECAST</span> · LAST 52 TARGETS</small>
 <p id=score></p></article>
 <article><small>02 / EARTH OBSERVATION</small><h2>Tank shadow ruler</h2>
-<p>Load a calibrated overhead image of an external floating roof. Click the inner rim, then its shadow edge along the solar direction. Images stay in this browser.</p>
+<p>Load a calibrated overhead image of an external floating roof. Click the inner rim, then its shadow edge along the solar direction. Manual clicks stay in this browser. Auto-detect sends grayscale pixels to your running API.</p>
 <input type=file id=file accept="image/png,image/jpeg">
 <canvas id=img hidden style="display:none"></canvas>
 <div class=grid>
@@ -28,23 +28,32 @@ svg{width:100%} a{display:inline-block;margin:5px;font-size:13px}
 <label>Sun elevation ° <input type=number id=sun value=45></label>
 <label>Height m <input type=number id=heightM value=20></label>
 <label>Diameter m <input type=number id=diam value=80></label></div>
+<p><label>Sun azimuth ° clockwise from north <input type=number id=az value=270></label> <button id=auto>Detect rim &amp; estimate fill</button></p>
+<p>Auto mode requires one centered, north-up square crop of a known external floating roof. Use a complete rim at least 60 pixels across. Check all calibration values.</p>
 <p id=result>Replace example calibration values before measuring. Estimates are experimental.</p>
 <details><summary>Browse Sentinel-2 scenes</summary><p>Regional context only. Tile cloud cover may differ from local conditions.</p>
 <button id=search>Find recent acquisitions</button><div id=scenes></div></details></article>
+<article><small>03 / FORECAST LOG</small><h2>First issued estimates</h2><div id=log></div></article>
 <script>
 const $=id=>document.getElementById(id)
 async function init(){
  const data=await (await fetch('/report')).json()
  $('stamp').textContent='EIA snapshot through '+data.week+' · Weekly WTI $'+data.latest[0]+' / bbl · Stocks '+data.latest[1]+' million bbl'
+ $('log').textContent='Panel coverage · '+data.panel_weeks+' weeks. '+(data.ledger.length?'':'Run python run.py to start archiving.')
+ for(const r of data.ledger.slice(0,12)){
+  const el=document.createElement('p')
+  el.textContent=r.series+' · issued '+r.issued.slice(0,10)+' → '+r.target+' · '+r.forecast.toFixed(3)+(r.actual==null?' · pending':' · actual '+r.actual.toFixed(3)+' · absolute error '+r.error.toFixed(3))
+  $('log').append(el)
+ }
  const menu=$('series')
  for(const k in data.models) menu.add(new Option(k,k))
  menu.onchange=()=>{
   const m=data.models[menu.value], h=m.history.slice(-52), last=h.at(-1)
   $('plot').replaceChildren()
   $('score').textContent=''
-  if(!m.n){$('stats').textContent='Insufficient panel coverage for evaluation';return}
+  if(!h.length){$('stats').textContent='Insufficient panel coverage for evaluation';return}
   const unit=menu.value.startsWith('W')?'USD / bbl':'million barrels'
-  $('stats').innerHTML='<div class=grid><p>Estimate · '+last.target+'<b>'+last.forecast.toFixed(3)+'</b>'+unit+'</p><p>Model MAE<b>'+m.mae.forecast.toFixed(3)+'</b></p><p>Carry-forward MAE<b>'+m.mae.base.toFixed(3)+'</b></p></div>'
+  $('stats').innerHTML='<div class=grid><p>Estimate · '+last.target+'<b>'+last.forecast.toFixed(3)+'</b>'+unit+'</p><p>Model MAE<b>'+(m.mae.forecast?.toFixed(3)??'—')+'</b></p><p>Carry-forward MAE<b>'+(m.mae.base?.toFixed(3)??'—')+'</b></p></div>'
   const vals=h.flatMap(r=>[r.actual,r.forecast]).filter(v=>v!==null)
   const lo=Math.min(...vals),hi=Math.max(...vals)
   for(let i=0;i<=4;i++){
@@ -55,7 +64,7 @@ async function init(){
    const points=h.map((r,i)=>r[key]===null?'':(65+i*825/Math.max(1,h.length-1))+','+(15+180*(hi-r[key])/(hi-lo||1))).join(' ')
    $('plot').innerHTML+='<polyline fill="none" stroke-width="3" stroke="'+(key==='actual'?'#6de3c9':'#ffc079')+'" points="'+points+'"/>'
   }
-  $('score').textContent=m.n+' scored forecasts · Lower mean absolute error wins. Latest input week '+last.origin+' · '+(menu.value.includes('+')?'User panel included. Coverage varies.':'EIA only. No satellite inputs.')+' Historical replay uses revised data.'
+  $('score').textContent=m.n+' scored forecasts · Lower mean absolute error wins. Latest input week '+last.origin+' · '+(menu.value.includes('+')?'User panel included. Coverage varies.':'EIA only. No satellite inputs.')+' Historical replay uses revised data.'+(m.matched_mae!=null?' EIA-only MAE on these same dates '+m.matched_mae.toFixed(3):'')+(last.origin!==data.week?' · Historical only. No current panel.':'')
  }
  menu.onchange()
 }
@@ -97,5 +106,21 @@ $('search').onclick=async()=>{
    box.append(link)
   }
  }catch{box.textContent='Catalog unavailable. Retry later.'}
+}
+$('auto').onclick=async()=>{
+ const out=$('result'), n=photo.naturalWidth
+ if(!n || n!==photo.naturalHeight || n>2048){out.textContent='Choose a square crop up to 2048 px';return}
+ points=[];ctx.drawImage(photo,0,0)
+ const pixels=ctx.getImageData(0,0,n,n).data, gray=new Uint8Array(n*n)
+ for(let i=0;i<gray.length;i++)gray[i]=Math.round(.299*pixels[4*i]+.587*pixels[4*i+1]+.114*pixels[4*i+2])
+ const params=new URLSearchParams({size:n,scale:$('scale').value,elevation:$('sun').value,azimuth:$('az').value,diameter:$('diam').value,height:$('heightM').value})
+ out.textContent='Measuring…'
+ try{
+  const res=await fetch('/measure?'+params,{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:gray})
+  const m=await res.json()
+  if(!res.ok){out.textContent=typeof m.detail==='string'?m.detail:'Check all calibration values';return}
+  ctx.beginPath();ctx.arc(...m.center,m.radius,0,Math.PI*2);ctx.strokeStyle='#6de3c9';ctx.lineWidth=2*n/canvas.clientWidth;ctx.stroke()
+  out.textContent='Experimental · '+(100*m.fill).toFixed(1)+'% full · '+Math.round(m.barrels).toLocaleString()+' bbl · '+m.rays+'/17 rays · one pixel changes fill by '+m.sensitivity_pp.toFixed(2)+' percentage points. Preview only.'
+ }catch{out.textContent='Measurement API unavailable'}
 }
 </script>

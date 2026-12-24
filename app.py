@@ -3,7 +3,7 @@ import csv
 from datetime import date, timedelta
 from pathlib import Path
 import numpy as np
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Body
 from fastapi.responses import FileResponse
 import httpx
 
@@ -74,8 +74,14 @@ def report():
     for name,col,h in [("WTI",0,2),("Stocks",1,1)]:
         models[name] = forecast(dates,y,col,h)
         if panel is not None:
-            models[name+" + panel"] = forecast(dates,y,col,h,panel)
-    return dict(week=dates[-1], latest=y[-1].tolist(), models=models)
+            enhanced = forecast(dates,y,col,h,panel)
+            base = {r["origin"]:r for r in models[name]["history"]}
+            paired = [base[r["origin"]] for r in enhanced["history"] if r["actual"] is not None]
+            enhanced["matched_mae"] = float(np.mean([abs(r["forecast"]-r["actual"]) for r in paired])) if paired else None
+            models[name+" + panel"] = enhanced
+    return dict(week=dates[-1], latest=y[-1].tolist(), models=models,
+                panel_weeks=int(np.isfinite(panel).sum()) if panel is not None else 0,
+                ledger=ledger(dates,y))
 
 
 @app.get("/scenes")
@@ -89,5 +95,30 @@ def scenes():
                      clouds=f["properties"].get("eo:cloud_cover"),
                      preview=f["assets"].get("thumbnail",{}).get("href"))
                 for f in r.json()["features"]]
-    except (httpx.HTTPError, ValueError, KeyError) as exc:
+    except (httpx.HTTPError, ValueError, KeyError, ImportError) as exc:
         raise HTTPException(502,"Earth Search unavailable") from exc
+
+
+@app.post("/measure")
+def analyze(scale: float, elevation: float, azimuth: float, diameter: float, height: float,
+            size: int, data: bytes = Body(media_type="application/octet-stream")):
+    from vision import measure
+    if not 60 <= size <= 2048 or len(data)!=size*size:
+        raise HTTPException(422,"Expected a square grayscale crop up to 2048 pixels")
+    try:
+        return measure(np.frombuffer(data,np.uint8).reshape(size,size),scale,elevation,azimuth,diameter,height)
+    except ValueError as exc:
+        raise HTTPException(422,str(exc)) from exc
+
+
+def ledger(dates, values):
+    import json
+    observed = dict(zip(map(str,dates),values))
+    rows = []
+    for path in sorted(Path("runs").glob("*/issued.json"), reverse=True):
+        for r in json.loads(path.read_text()):
+            if r["target"] in observed:
+                r["actual"] = observed[r["target"]][int(r["series"].startswith("Stocks"))]
+                r["error"] = abs(r["actual"]-r["forecast"])
+            rows.append(r)
+    return rows

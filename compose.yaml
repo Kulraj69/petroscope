@@ -1,0 +1,11 @@
+services:
+  dashboard:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: [".:/srv:ro"]
+    restart: unless-stopped
+  collector:
+    build: .
+    command: ["python","run.py","--daily"]
+    volumes: [".:/srv"]
+    restart: unless-stopped

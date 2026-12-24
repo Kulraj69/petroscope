@@ -14,7 +14,21 @@ python -m unittest
 python -m uvicorn app:app
 ```
 
-Open http://127.0.0.1:8000 and switch between Stocks and WTI. Download /report for every forecast and outcome. /docs describes the API. For an optional network refresh install xlrd with python -m pip install xlrd and run python refresh.py. It replaces weekly.csv after checking dates and completeness. Archive the previous version first to retain revisions. No scheduled jobs run by default.
+Open http://127.0.0.1:8000 and switch between Stocks and WTI. Download /report for every forecast and outcome. /docs describes the API. For an optional network refresh install xlrd with python -m pip install xlrd and run python refresh.py. It replaces weekly.csv after checking dates and completeness. Archive the previous version first to retain revisions. The API alone does not launch the collector.
+
+## Run the complete pipeline
+
+With Docker Compose, run `docker compose up --build -d` and visit http://localhost:8000. The collector refreshes on startup and every 24 hours while running. Inspect it with `docker compose logs collector`. Stop with `docker compose down`. Both services use this checkout as storage. Run only one collector. The local Python equivalent is `python run.py --daily` alongside the API in a separate terminal. For one update use `python run.py`.
+
+The collector validates the EIA downloads, processes local imagery when present, retrains both models and saves the first estimates for each new input week under runs/YYYY-MM-DD with inputs and optional scene metadata. On later visits the log scores those frozen estimates against the latest available outcomes. A failed scene search leaves estimates intact. A failed image batch blocks new archived estimates until corrected. The dashboard recalculates historical results separately from this archive. Check issuance and target dates for late runs before evaluating forecast skill.
+
+### From pixels to model
+
+- Open the dashboard and load a square north-up PNG or JPEG of one known external floating roof. Use a centered original-resolution crop, at most 2048 pixels per side. Enter scale in metres per pixel, diameter and height in metres, elevation and sun azimuth in degrees clockwise from north. Click **Detect rim & estimate fill**. Preview requests send grayscale data to the local API without saving it.
+- For repeatable forecasting, copy manifest.example.csv to imagery/manifest.csv. Replace all example rows with your own licensed crop filenames relative to imagery/ and real metadata. Use a stable tank ID, dimensions and a common publication date for each complete panel. Keep availability at or after the date when the final crop was processed. Do not use future observations. Run `python vision.py` to regenerate panel.csv. This replaces an existing manual panel on success. The daily collector also rebuilds it if a manifest exists.
+- OpenCV finds a circle within a narrow radius range. Seventeen parallel rays search for the inner shadow boundary. At least twelve must have sufficient contrast, low dispersion and a physically plausible median gap. Reject contaminated scenes manually before ingestion. The algorithm does not classify roof types or correct parallax. One pixel of error can materially change fill. 
+- The panel uses total estimated barrels divided by total geometric capacity. A missing tank, duplicate, invalid date order or rejected crop stops the batch. Only weeks with enough prior panel observations receive enhanced forecasts. Compare the matched-date EIA error shown beside the panel results.
+- Earth Search provides regional Sentinel-2 context only. It does not supply the calibrated high-resolution crop archive. No usable tank imagery is bundled. The image regression test generates synthetic crops in a temporary directory. Those measurements never enter the research data.
 
 ## First experiment
 
@@ -31,13 +45,13 @@ Each Friday label t denotes the last joint observation, assumed known by the end
 
 ## Imagery workflow
 
-1. Browse recent Sentinel-2 metadata via Earth Search at /scenes. Use thumbnails for context only. The network endpoints for scenes and workbook refresh have not been verified end to end here.
+1. Browse recent Sentinel-2 metadata via Earth Search at /scenes. Use thumbnails for context only. Both endpoints were exercised during development.
 2. Obtain licensed, orthorectified, near-nadir imagery with measured ground sampling distance and acquisition sun angles. Use known external floating roofs. Exclude fixed roofs, clouds, off-axis shadows and occlusions.
 3. Load an original-scale PNG or JPEG in the ruler. Enter actual calibration, click inner rim then shadow edge along the shadow direction. Repeat to reset. Gap equals pixel length times metres per pixel times tangent of solar elevation. A 20 px shadow at 0.5 m/px and 45 degrees implies a 10 m gap. For a 20 m tank that gives 50% geometric fill. Roof offsets, dead volume and viewing geometry require field calibration. The three-pixel filter is only a sanity check.
 4. For a consistent set of tanks, divide summed estimated volume by summed capacity. Save one row per available observation in local panel.csv with headers **available,fill**. Use ISO publication dates and fractions from 0 to 1. Use the date when all inputs and processing were actually available. Do not backdate to acquisition. Keep raw imagery outside Git.
 5. Reload to fit additional panel models. Each origin accepts the most recent release from Friday through the following Thursday (t through t+6 inclusive). Missing weeks are skipped. Require 104 usable training rows. Compare common target dates in /report, since dashboard averages may cover different samples. No panel is bundled.
 
-## Eight-week build plan
+## Further field validation and expansion
 
 | Week | Deliverable | Acceptance test |
 |---|---|---|

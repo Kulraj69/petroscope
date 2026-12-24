@@ -2,3 +2,6 @@ fastapi>=0.110,<1
 uvicorn>=0.27,<1
 numpy>=1.26,<3
 httpx>=0.27,<1
+xlrd>=2,<3
+socksio>=1,<2
+opencv-python-headless>=4.10,<6
