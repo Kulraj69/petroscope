@@ -1,8 +1,9 @@
 export default {
  async fetch(req){
   const url=new URL(req.url), headers={'Cache-Control':'no-cache'}
-  if(['/current.json','/outcomes-live.json'].includes(url.pathname)){
-   const file=url.pathname==='/current.json'?'current':'outcomes'
+  const hub=url.pathname.match(/^\/hub\/(Cushing|Houston|Rotterdam|Fujairah|Singapore)\.json$/)
+  if(hub||['/current.json','/outcomes-live.json'].includes(url.pathname)){
+   const file=hub?'hubs/'+hub[1]:url.pathname==='/current.json'?'current':'outcomes'
    try{
     const response=await fetch('https://raw.githubusercontent.com/Kulraj69/petroscope/main/monitoring/'+file+'.json',{signal:AbortSignal.timeout(10000)})
     if(response.ok)return Response.json(await response.json(),{headers:{'Cache-Control':'public, max-age=120'}})

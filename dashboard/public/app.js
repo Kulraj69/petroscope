@@ -1,11 +1,77 @@
 const $=id=>document.getElementById(id), say=(id,v)=>$(id).textContent=v
-let data,layer='sent',index=0
-const nameOf=i=>'Tank '+String(i+1).padStart(2,'0')
+let data,layer='sent',index=0,registry,hub='Cushing',scene,loadID=0
+const nameOf=i=>'Tank '+String(i+1).padStart(3,'0')
+const city=()=>registry[hub]
+const count=values=>values.filter(Number.isFinite).length
+let snapshot=false
+function atlas(){
+ let total=0,oil=0
+ for(const [name,h] of Object.entries(registry)){
+  const [w,s,e,n]=h.bbox
+  total+=h.tanks.length
+  const tagged=h.tanks.filter(t=>t[4]!=='?').length;oil+=tagged
+  for(const id of ['earth','hubs']){
+   const b=document.createElement('button')
+   b.dataset.name=name;b.title=name+' · '+h.tanks.length+' tanks'
+   if(id==='earth'){
+    b.style.left=((w+e)/2+180)/3.6+'%'
+    b.style.top=(85-(s+n)/2)/1.44+'%'
+    const label=document.createElement('span');label.textContent=name;b.append(label)
+   }else{
+    b.append(name);const stat=document.createElement('span');stat.textContent=tagged+' / '+h.tanks.length;b.append(stat)
+   }
+   b.setAttribute('aria-label',b.title)
+   b.onclick=()=>{select(name);if(innerWidth<850)$('hubtitle').scrollIntoView({behavior:'smooth'})}
+   $(id).append(b)
+  }
+ }
+ say('totals',total+' mapped tanks · '+oil+' tagged oil or crude · '+(total-oil)+' with unknown contents')
+ select(hub)
+}
+async function select(name,keep=false){
+ const token=++loadID
+ hub=name
+ if(!keep){index=0;layer='sent'}
+ document.querySelectorAll('#atlas button').forEach(b=>{
+  b.classList.toggle('on',b.dataset.name===name)
+  b.setAttribute('aria-pressed',String(b.dataset.name===name))
+ })
+ say('hubtitle',name)
+ $('base').hidden=name!=='Cushing'
+ function draw(d,offline){
+  if(token!==loadID||!d?.rows?.length||d.rows[0][2].length!==city().tanks.length)return
+  scene=d;snapshot=offline
+  const selected=keep?$('day').selectedIndex:0
+  $('tank').replaceChildren();$('day').replaceChildren()
+  city().tanks.forEach((t,i)=>$('tank').add(new Option(nameOf(i)+(t[4]==='?'?' · unknown':' · oil'),i)))
+  $('tank').value=index
+  d.rows.forEach((r,i)=>$('day').add(new Option(r[0],i)))
+  $('day').selectedIndex=Math.max(0,Math.min(d.rows.length-1,selected))
+  const link=$('csv')
+  if(link.href.startsWith('blob:'))URL.revokeObjectURL(link.href)
+  link.href=URL.createObjectURL(new Blob([JSON.stringify({hub,registry:city(),...scene})],{type:'application/json'}))
+  link.download=name+'.json'
+  map();bars()
+ }
+ if(!keep){
+  scene=null
+  $('map').replaceChildren();$('bars').replaceChildren()
+  say('coverage','Loading observations…')
+  try{draw(await read('/'+name+'.json'),true)}catch{say('coverage','Contacting live feed…')}
+ }
+ if(token!==loadID)return
+ try{draw(await read('/hub/'+name+'.json'),false)}
+ catch{try{draw(await read('https://raw.githubusercontent.com/Kulraj69/petroscope/main/monitoring/hubs/'+name+'.json'),false)}catch{if(token===loadID){snapshot=true;if(scene)map();else say('coverage','Hub unavailable. Please retry.')}}}
+}
 function map(){
- const box=$('map'); box.replaceChildren()
+ if(!scene)return
+ const box=$('map');box.replaceChildren()
+ const h=city(),[id,lon,lat,r,content]=h.tanks[index],row=scene.rows[0]
+ $('osm').href='https://www.openstreetmap.org/way/'+id
+ say('coverage',count(row[2])+' / '+h.tanks.length+' usable · '+row[0]+(snapshot?' · saved copy':'')+(Date.now()-Date.parse(row[0])>14*86400000?' · over two weeks old':''))
+ say('note',nameOf(index)+' · '+(content==='?'?'Contents unknown':'Mapped as oil')+' · ~'+Math.round(r*2)+' m across · '+lat.toFixed(4)+'°, '+lon.toFixed(4)+'°')
  for(const l of ['base','sent','wv'])$(l).classList.toggle('on',l===layer)
  if(layer==='wv'){
-  const [cx,cy]=data.tanks[index],lon=-96.759+cx/440*.009,lat=35.94365+(.5-cy/440)*.009*Math.cos(35.94365*Math.PI/180)
   const x=(lon+180)/360*524288,y=(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*524288
   const z=document.createElement('div');z.id='zoom';box.append(z)
   let n=Math.ceil(box.clientWidth/512)
@@ -13,27 +79,27 @@ function map(){
    const a=new Image()
    a.style.left='calc(50% + '+(i-x)*256+'px)';a.style.top='calc(50% + '+(j-y)*256+'px)'
    a.src='https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/'+j+'/'+i
-   a.onerror=()=>say('note','Map tiles unavailable. Switch to the USDA reference.')
+   a.onerror=()=>say('note','Map tiles unavailable. Switch to Sentinel-2.')
    z.append(a)
   }
   const cross=document.createElement('span');cross.id='cross';cross.textContent='+';box.append(cross)
-  const m=data.meta
-  say('credit',m?'Esri World Imagery · '+m[3]+' / '+m[2]+' · '+m[1]+' m · '+String(m[0]).replace(/(....)(..)(..)/,'$1-$2-$3'):'Esri World Imagery')
-  say('note',nameOf(index)+' · Reference only. Metadata sampled at site center. Basemap tiles can change independently.')
+  say('credit','Esri World Imagery · Reference only · Capture date varies')
   return
  }
- const a=new Image();a.src=layer==='base'?'reference.jpg':'data:image/jpeg;base64,'+data.image;box.append(a)
- data.tanks.forEach(([x,y,r],i)=>{
-  const b=document.createElement('button');b.title=nameOf(i);b.ariaLabel=b.title
-  b.style.cssText='left:'+x/4.4+'%;top:'+y/4.4+'%;width:'+r/2.2+'%'
-  if(i===index)b.className='active'
+ const a=new Image();a.src=layer==='base'?'reference.jpg':'data:image/jpeg;base64,'+scene.image;a.alt=hub+' tank farm';box.append(a)
+ const [w,s,e,n]=layer==='base'?[-96.759,35.940,-96.750,35.9473]:h.bbox
+ h.tanks.forEach(([osm,x,y,r],i)=>{
+  if(x<w||x>e||y<s||y>n)return
+  const b=document.createElement('button');b.title=nameOf(i)+' · '+(row[2][i]??'Masked');b.ariaLabel=b.title
+  b.style.cssText='left:'+(x-w)*100/(e-w)+'%;top:'+(n-y)*100/(n-s)+'%;width:'+Math.max(1.25,200*r/111320/(n-s))+'%'
+  b.className=i===index?'active':row[2][i]===null?'dim':''
   b.onclick=()=>{index=i;$('tank').value=i;map();bars()};box.append(b)
  })
- say('credit',layer==='base'?'USDA NAIP · USGS aerial reference · Capture date unverified':'Sentinel-2 L2A · 10 m · '+data.observations[0][0])
- say('note',layer==='base'?'Select one of 19 manually mapped roofs. The amber ring marks the selected tank.':'Latest accepted acquisition, enlarged. The chart below the forecast contains the observation history.')
+ say('credit',layer==='base'?'USDA NAIP · Central area only · Capture date unverified':'Sentinel-2 · 10 m · Latest accepted scene · Gray rings indicate missing readings')
 }
 function bars(){
- const rows=data.observations, i=+$('day').value, v=rows[i][2][index]
+ if(!scene)return
+ const rows=scene.rows, i=+$('day').value, v=rows[i][2][index]
  say('label',nameOf(index)+' · brightness')
  $('bars').replaceChildren()
  rows.forEach(([d,,values],j)=>{
@@ -62,13 +128,9 @@ function forecast(){
  say('score',m.n+' backtests · Mean absolute error '+m.mae.forecast.toFixed(3)+' vs '+m.mae.base.toFixed(3)+' holding the last value.')
 }
 function render(d){
- data=d;say('stamp','Snapshot · '+d.updated.slice(0,16).replace('T',' ')+' UTC')
- $('tank').replaceChildren();$('day').replaceChildren()
- d.tanks.forEach((_,i)=>$('tank').add(new Option(nameOf(i),i)))
- $('tank').value=index
- d.observations.forEach((r,i)=>$('day').add(new Option(r[0],i)))
+ data=d;say('stamp','US data check · '+d.updated.slice(0,16).replace('T',' ')+' UTC')
  $('download').href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}))
- map();bars();forecast()
+ forecast()
 }
 function results(d){
  const rows=d.forecasts
@@ -95,6 +157,7 @@ async function feed(file){
  catch{return read('https://raw.githubusercontent.com/Kulraj69/petroscope/main/monitoring/'+file+'.json')}
 }
 async function sync(){
+ if(scene)select(hub,true)
  say('status','Checking public feeds…')
  const [c,o]=await Promise.allSettled([feed('current'),feed('outcomes')])
  if(c.status==='fulfilled')render(c.value)
@@ -102,7 +165,9 @@ async function sync(){
  say('status',c.status!=='fulfilled'?'Saved imagery · feed unavailable':o.status!=='fulfilled'?'Saved outcomes · feed unavailable':Date.now()-Date.parse(data.updated)>36*3600000?'Collector overdue':'Public feeds synced')
 }
 for(const l of ['base','sent','wv'])$(l).onclick=()=>{layer=l;map()}
-$('tank').onchange=()=>{index=+$('tank').value;map();bars()}
+$('tank').onchange=()=>{index=+$('tank').value;if(layer==='base')layer='sent';map();bars()}
 $('day').onchange=bars;$('market').onchange=forecast;$('sync').onclick=sync
 Promise.allSettled([read('/snapshot.json').then(render),read('/outcomes.json').then(results)]).then(sync)
 setInterval(()=>{if(!document.hidden)sync()},3600000)
+
+read('/registry.json').then(r=>{registry=r;atlas()}).catch(()=>say('totals','Registry unavailable'))

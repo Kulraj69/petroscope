@@ -1,21 +1,39 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Petroscope • Cushing</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Petroscope • Global tank tracker</title>
 <style>
 *{box-sizing:border-box}body{background:#081315;color:#f4f6ee;margin:0 auto;padding:24px;width:min(1320px,100%);font:15px/1.5 system-ui;font-variant-numeric:tabular-nums}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #294041;padding-bottom:18px}strong{letter-spacing:3px;font-size:18px}em{color:#8bedd0;font-style:normal}h1{font-size:clamp(30px,4vw,52px);font-weight:500;letter-spacing:-.05em;margin:22px 0 10px}h2{font-weight:550;font-size:19px;margin:0}p,small,footer{color:#a5bbbb;margin:8px 0}small,button,select,footer,label{font:12px/1.6 ui-monospace,monospace}button,select{border-radius:6px;background:#183030;color:white;padding:7px 11px;border:1px solid #355050;cursor:pointer}button:hover,.on{color:#061b1b;background:#8bedd0}main{display:grid;grid-template-columns:1.08fr 1fr;gap:16px;margin:18px 0}section{background:#0f2022;border:1px solid #263b3d;border-radius:14px;padding:20px;min-width:0}aside{display:grid;align-content:start;gap:16px}#map{position:relative;overflow:hidden;margin:14px 0;aspect-ratio:1;border-radius:9px;background:#14282a}#map>img{position:absolute;width:100%;height:100%}#map button{position:absolute;border:1.6px solid #affecc;border-radius:50%;background:#0e35242e;padding:0;transform:translate(-50%,-50%);aspect-ratio:1;box-shadow:0 0 0 1px #15332b99}#map .active{border:3px solid #ffcc70;background:#efaf4144;outline:1px solid #222}#map #zoom{position:absolute;inset:0;overflow:hidden}#zoom img{position:absolute;width:256px;height:256px}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:28px;text-shadow:0 1px 4px black;color:#ffd58b}b{font-weight:500;font-size:clamp(26px,3vw,39px);letter-spacing:-.035em;display:block}svg{width:100%;display:block;margin:12px 0}#bars{display:flex;gap:6px;height:100px;margin:14px 0 4px;align-items:end}#bars button{flex:1;padding:0;background:#427971;border:0;position:relative}#bars button.on{background:#96efd0}#bars button:hover{background:#ffca7b}a{color:#9bd6cd}#note{font-size:13px}footer{padding-bottom:20px}#status{color:#ffce85}
 @media(max-width:800px){main{grid-template-columns:1fr}body{padding:12px}section{padding:14px}}
 table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px;text-align:right}td,th{padding:12px 10px;border-bottom:1px solid #294041}td:first-child,th:first-child{text-align:left}th{color:#a5bbbb;font-weight:500}#record{margin-bottom:18px}#record a{font-size:13px}#results{max-height:400px;overflow:auto}#results th{position:sticky;top:0;background:#102426}
+
+#atlas{display:grid;grid-template-columns:1fr 280px;gap:18px;align-items:center}
+#earth{background: url(/land.svg) center/100% 100% no-repeat, linear-gradient(#5b969815 1px,transparent 1px),linear-gradient(90deg,#5b969815 1px,transparent 1px),#091a1e;background-size:100% 100%,8.333% 20%,8.333% 20%,auto;aspect-ratio:2.5;position:relative;overflow:hidden;border-radius:10px}
+#earth button{border:none;position:absolute;transform:translate(-50%,-50%);background:transparent;padding:0;color:#b4ffe8;width:24px;height:24px}
+#earth button:before{content:"";display:block;margin:auto;width:9px;height:9px;border-radius:100%;background:currentColor;box-shadow:0 0 0 5px #81edcf2b,0 0 18px currentColor}
+#earth button span{position:absolute;white-space:nowrap;top:22px;left:9px;background:#081315dd;font-weight:600;padding:0 4px;border-radius:4px}
+#earth button:first-child span{top:-17px}
+#earth button.on{color:#ffca7b;z-index:1}
+#hubs{display:grid;gap:5px}#hubs button{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px;font:15px system-ui}
+#hubs button span{font:12px monospace}#hubs button.on{background:#ffca7b}
+#map button.dim{border-color:#ccc9;background:#31454488}#map button.active{border-color:#ffb544;z-index:1}#map button:hover{background:#ffb544}
+#map #zoom img{max-width:none}
+#tank{max-width:60%}#hubtitle{font-size:22px}#coverage{color:#ffca7b}
+@media(max-width:850px){#atlas{grid-template-columns:1fr}#hubs{grid-template-columns:repeat(2,1fr)}#hubs button{font-size:13px;padding:8px}#earth button span{display:none}#atlas{padding:10px}#tank{max-width:100%}}
 </style>
 <header><strong><em>◉</em> PETROSCOPE</strong><nav><small id=status>Loading observations</small><button id=sync>↻ Sync</button></nav></header>
-<h1>Cushing oil observatory</h1><p>Daily checks for new satellite scenes and weekly EIA releases. <a href="#record">See forecast outcomes ↓</a></p>
-<div class=row><small>OKLAHOMA &nbsp; / &nbsp; 35.9437° N &nbsp; 96.7545° W</small><small id=stamp></small></div>
-<main><section><div class=row><h2>Tank farm</h2><select id=tank aria-label="Tank"></select></div>
-<nav style="margin-top:14px"><button id=base class=on>USDA aerial</button><button id=sent>Sentinel-2</button><button id=wv>WorldView detail</button></nav>
-<div id=map></div><small id=credit></small><p id=note></p></section>
-<aside><section><div class=row><h2>Forecast</h2><select id=market aria-label="Forecast"><option value=WTI>WTI spot</option><option value=Stocks>Oil stocks</option></select></div>
+<h1>Global tank observatory</h1>
+<div class=row><p id=totals>Loading five storage hubs…</p><a href="#record">Forecast outcomes ↓</a></div>
+<section id=atlas><div><div id=earth aria-label="Choose a storage hub on the world map"></div>
+<small>Natural Earth · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="/registry.json" download>Tank registry ↓</a></small></div>
+<div><small>SELECT HUB &nbsp; / &nbsp; OIL TAGS • TOTAL</small><div id=hubs></div></div></section>
+<p>Daily checks for Sentinel-2 imagery. The counts include storage tanks with unknown contents. <span id=stamp></span></p>
+<main><section><div class=row><h2 id=hubtitle>Tank farm</h2><select id=tank aria-label="Tank"></select></div>
+<nav style="margin-top:14px"><button id=sent>Sentinel-2</button><button id=wv>Satellite detail</button><button id=base>USDA aerial</button></nav>
+<div id=map></div><small id=credit></small><p id=coverage></p><p id=note></p><a id=osm target=_blank rel=noopener>Inspect footprint ↗</a> · <a id=csv download>Hub readings ↓</a></section>
+<aside><section><div class=row><h2>US forecast</h2><select id=market aria-label="Forecast"><option value=WTI>WTI spot</option><option value=Stocks>Oil stocks</option></select></div>
 <div class=row style="margin-top:12px"><div><small id=target></small><b id=pred></b></div><div><small id=last></small><b id=actual></b></div></div>
 <svg viewBox="0 0 500 160" id=chart role=img aria-label="Observed and forecast weekly values"></svg>
 <div class=row><small><em>━ Observed</em>　<span style="color:#ffca7b">━ Forecast</span></small><small>52 target weeks</small></div>
-<p id=score></p><small>EIA only · Experimental · No satellite fill estimates in this model</small></section>
-<section><div class=row><h2 id=label></h2><select id=day aria-label="Acquisition date"></select></div>
+<p id=score></p><small>US targets only · EIA model independent of the selected hub</small></section>
+<section><div class=row><h2 id=label></h2><select id=day aria-label="Brightness observation date"></select></div>
 <div id=bars></div><div class=row><small id=first></small><small id=end></small></div><p id=value></p>
 <small>Mean RGB intensity, 0–255. Clouds, sunlight and alignment can change brightness. This is not an inventory measurement.</small></section></aside></main>
 <section id=record><div class=row><h2>Forecasts &amp; actual outcomes</h2><a href="https://github.com/Kulraj69/petroscope/blob/main/RESULTS.md">Full scorecard ↗</a></div>
