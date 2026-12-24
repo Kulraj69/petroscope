@@ -1,0 +1,101 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Petroscope · Cushing</title>
+<style>
+body{background:#081319;color:#eef5f3;font:16px/1.55 system-ui;margin:4% auto;width:min(92%,1040px)}
+header,.grid{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+article{background:#102128;border:1px solid #263c44;padding:24px;border-radius:16px;margin:18px 0}
+small,summary{font:13px monospace;letter-spacing:1px;color:#6de3c9}
+h1{font-size:clamp(28px,5vw,48px);margin:12px 0;letter-spacing:-1.5px}
+p,label{color:#aac0c9}b{display:block;font-size:28px;color:white}
+button,select,input,a{background:#19343e;color:#cff8ef;padding:9px;border:1px solid #356069;border-radius:7px;max-width:92%}
+button,select,summary{cursor:pointer}input[type=number]{width:72px}
+canvas{width:100%;display:block;margin:18px 0;cursor:crosshair}
+svg{width:100%} a{display:inline-block;margin:5px;font-size:13px}
+</style>
+<header><small>◉ &nbsp; PETROSCOPE / 01</small><small>CUSHING · OKLAHOMA</small></header>
+<h1>Crude oil outlook</h1>
+<p id=stamp>Reading EIA history…</p>
+<article><header><select id=series aria-label="Forecast series"></select><a href=/report>Export JSON ↗</a></header>
+<div id=stats></div><svg viewBox="0 0 900 220" id=plot></svg>
+<small>━ OBSERVED &nbsp; <span style="color:#ffc079">━ FORECAST</span> · LAST 52 TARGETS</small>
+<p id=score></p></article>
+<article><small>02 / EARTH OBSERVATION</small><h2>Tank shadow ruler</h2>
+<p>Load a calibrated overhead image of an external floating roof. Click the inner rim, then its shadow edge along the solar direction. Images stay in this browser.</p>
+<input type=file id=file accept="image/png,image/jpeg">
+<canvas id=img hidden style="display:none"></canvas>
+<div class=grid>
+<label>Metres / pixel <input type=number id=scale value=0.5 step=0.01></label>
+<label>Sun elevation ° <input type=number id=sun value=45></label>
+<label>Height m <input type=number id=heightM value=20></label>
+<label>Diameter m <input type=number id=diam value=80></label></div>
+<p id=result>Replace example calibration values before measuring. Estimates are experimental.</p>
+<details><summary>Browse Sentinel-2 scenes</summary><p>Regional context only. Tile cloud cover may differ from local conditions.</p>
+<button id=search>Find recent acquisitions</button><div id=scenes></div></details></article>
+<script>
+const $=id=>document.getElementById(id)
+async function init(){
+ const data=await (await fetch('/report')).json()
+ $('stamp').textContent='EIA snapshot through '+data.week+' · Weekly WTI $'+data.latest[0]+' / bbl · Stocks '+data.latest[1]+' million bbl'
+ const menu=$('series')
+ for(const k in data.models) menu.add(new Option(k,k))
+ menu.onchange=()=>{
+  const m=data.models[menu.value], h=m.history.slice(-52), last=h.at(-1)
+  $('plot').replaceChildren()
+  $('score').textContent=''
+  if(!m.n){$('stats').textContent='Insufficient panel coverage for evaluation';return}
+  const unit=menu.value.startsWith('W')?'USD / bbl':'million barrels'
+  $('stats').innerHTML='<div class=grid><p>Estimate · '+last.target+'<b>'+last.forecast.toFixed(3)+'</b>'+unit+'</p><p>Model MAE<b>'+m.mae.forecast.toFixed(3)+'</b></p><p>Carry-forward MAE<b>'+m.mae.base.toFixed(3)+'</b></p></div>'
+  const vals=h.flatMap(r=>[r.actual,r.forecast]).filter(v=>v!==null)
+  const lo=Math.min(...vals),hi=Math.max(...vals)
+  for(let i=0;i<=4;i++){
+   const y=15+45*i
+   $('plot').innerHTML+='<path stroke="#28414a" d="M65 '+y+'H895"/><text fill="#adc3cb" y="'+(y+5)+'">'+(hi-(hi-lo)*i/4).toFixed(2)+'</text>'
+  }
+  for(const key of ['forecast','actual']){
+   const points=h.map((r,i)=>r[key]===null?'':(65+i*825/Math.max(1,h.length-1))+','+(15+180*(hi-r[key])/(hi-lo||1))).join(' ')
+   $('plot').innerHTML+='<polyline fill="none" stroke-width="3" stroke="'+(key==='actual'?'#6de3c9':'#ffc079')+'" points="'+points+'"/>'
+  }
+  $('score').textContent=m.n+' scored forecasts · Lower mean absolute error wins. Latest input week '+last.origin+' · '+(menu.value.includes('+')?'User panel included. Coverage varies.':'EIA only. No satellite inputs.')+' Historical replay uses revised data.'
+ }
+ menu.onchange()
+}
+init().catch(()=>$('stamp').textContent='Report unavailable. Check the server and CSV files.')
+const canvas=$('img'),ctx=canvas.getContext('2d'),photo=new Image()
+let points=[]
+$('file').onchange=e=>{if(e.target.files.length)photo.src=URL.createObjectURL(e.target.files[0])}
+photo.onload=()=>{
+ canvas.width=photo.width;canvas.height=photo.height;canvas.style.display='block'
+ ctx.drawImage(photo,0,0);points=[];measure()
+}
+canvas.onclick=e=>{
+ if(points.length===2) points=[]
+ points.push([e.offsetX*canvas.width/canvas.clientWidth,e.offsetY*canvas.height/canvas.clientHeight])
+ ctx.drawImage(photo,0,0);ctx.beginPath()
+ for(const p of points)ctx.lineTo(...p)
+ ctx.strokeStyle='#ffb546';ctx.lineWidth=3*canvas.width/canvas.clientWidth;ctx.stroke()
+ measure()
+}
+function measure(){
+ const out=$('result')
+ if(points.length<2){out.textContent=points.length?'Select shadow edge':'Select inner rim';return}
+ const [a,b]=points,px=Math.hypot(a[0]-b[0],a[1]-b[1])
+ const [s,angle,H,D]=['scale','sun','heightM','diam'].map(k=>Number($(k).value))
+ const gap=px*s*Math.tan(angle*Math.PI/180)
+ out.textContent=px>=3&&s>0&&angle>0&&angle<90&&gap<=H&&H>0&&px*s<D?
+ px.toFixed(1)+' px · '+(100*(1-gap/H)).toFixed(1)+'% full · ≈ '+Math.round(Math.PI*(D/2)**2*(H-gap)*6.28981).toLocaleString()+' barrels · Ideal cylinder only':
+ 'Invalid geometry or shadow shorter than 3 pixels'
+}
+document.querySelectorAll('input[type=number]').forEach(el=>el.oninput=measure)
+$('search').onclick=async()=>{
+ const box=$('scenes');box.textContent='Searching…'
+ try{
+  const res=await fetch('/scenes');if(!res.ok)throw Error()
+  const rows=await res.json();box.textContent=rows.length?'':'No scenes'
+  for(const row of rows){
+   const link=document.createElement('a');link.textContent=row.time.slice(0,10)+' · '+(row.clouds??'?')+'% cloud'
+   if(row.preview?.startsWith('https://')){link.href=row.preview;link.target='_blank';link.rel='noopener'}
+   box.append(link)
+  }
+ }catch{box.textContent='Catalog unavailable. Retry later.'}
+}
+</script>
