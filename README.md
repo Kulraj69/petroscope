@@ -1,4 +1,13 @@
 # PETROSCOPE
+## Hosted observatory
+
+[Open the private dashboard](https://petroscope-cushing.kulraj-1343.chatgpt.site) · [Daily collector](https://github.com/Kulraj69/petroscope/actions/workflows/observe.yml)
+
+GitHub Actions checks at 06:27 UTC daily, subject to runner delays. Use Run workflow for a manual refresh. The collector updates EIA history, archives first-issued predictions, checks Esri imagery metadata, and reads Microsoft Planetary Computer Sentinel-2 L2A pixels over 19 manually selected Cushing tank footprints. It commits monitoring/current.json. The dashboard requests this file on load, on Sync and hourly while visible. The fallback data is explicitly labeled as a saved snapshot.
+
+The WorldView detail layer streams Esri World Imagery tiles for visual reference. The site's center metadata identified Vantor WV02, 0.5 m, 2022-01-24 at launch. This is an archive, with no guaranteed refresh. The reference image is USDA NAIP served by USGS. The collector uses Copernicus Sentinel-2 data at 10 m, selecting up to six recent candidates under 40% tile cloud cover and excluding pixels outside SCL 4 or 5. It requires five valid pixels and 80% coverage per disk. Mean visual RGB is a descriptive indicator affected by illumination, clouds, snow, viewing angles and registration. It cannot establish fill or oil volume. Only EIA series feed the hosted models. Never use brightness as a substitute for calibrated volume.
+
+The dashboard source is in dashboard/. Build with python bundle.py then bash scripts/build.sh and node scripts/validate-artifact.mjs from that directory. The production server requires a Sites read-only GitHub binding. The Python API below remains available for local experiments on properly licensed, calibrated images.
 
 A local research dashboard for one question. Can changes in floating-roof tank levels improve estimates of Cushing crude stocks and, eventually, WTI prices?
 
