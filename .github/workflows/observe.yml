@@ -1,11 +1,11 @@
-name: Observe Cushing
+name: Observe global storage hubs
 on:
   schedule:
     - cron: '27 6 * * *'
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['monitor.py', '.github/workflows/observe.yml']
+    paths: ['monitor.py', 'hubs.py', '.github/workflows/observe.yml']
 permissions:
   contents: write
 concurrency:
@@ -35,6 +35,9 @@ jobs:
       - id: imagery
         continue-on-error: true
         run: python monitor.py
+      - id: hubs
+        continue-on-error: true
+        run: python hubs.py
       - name: Save readings and first issued forecasts
         run: |
           git config user.name "github-actions[bot]"
@@ -44,5 +47,5 @@ jobs:
             find runs -type f \( -name extended.json -o -name issued.json -o -name input.csv -o -name scenes.json \) -exec git add -f {} +
           fi
           git diff --cached --quiet || (git commit -m "Refresh Cushing observations and EIA estimates" && git push)
-      - if: steps.eia.outcome == 'failure' || steps.signals.outcome == 'failure' || steps.imagery.outcome == 'failure'
+      - if: steps.eia.outcome == 'failure' || steps.signals.outcome == 'failure' || steps.imagery.outcome == 'failure' || steps.hubs.outcome == 'failure'
         run: exit 1
