@@ -5,7 +5,7 @@ if not (p/'reference.jpg').exists():
     urllib.request.urlretrieve('https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-96.759,35.940,-96.750,35.9473&bboxSR=4326&imageSR=3857&size=1300,1300&format=jpg&f=image',p/'reference.jpg')
 if not (p/'snapshot.json').exists():
     shutil.copy('../monitoring/current.json',p/'snapshot.json')
-assets={'/'+k:[t,base64.b64encode((p/k).read_bytes()).decode()] for k,t in [('index.html','text/html; charset=utf-8'),('app.js','text/javascript; charset=utf-8'),('snapshot.json','application/json'),('outcomes.json','application/json'),('reference.jpg','image/jpeg')]}
+assets={'/'+k:[t,base64.b64encode((p/k).read_bytes()).decode()] for k,t in [('index.html','text/html; charset=utf-8'),('app.js','text/javascript; charset=utf-8'),('snapshot.json','application/json'),('volume.json','application/json'),('outcomes.json','application/json'),('reference.jpg','image/jpeg')]}
 for file in ['land.svg','registry.json','Cushing.json','Houston.json','Rotterdam.json','Fujairah.json','Singapore.json']:
     if not (p/file).exists():
         shutil.copy(Path('../monitoring')/('' if file=='registry.json' else 'hubs')/file,p/file)

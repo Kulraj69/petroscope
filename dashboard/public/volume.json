@@ -1,0 +1,113 @@
+{
+  "years": {
+    "2025": {
+      "weeks": 52,
+      "carry": 2.631,
+      "original": 2.489,
+      "optical": 2.3803,
+      "geometry": 2.3774,
+      "coverage": 2.4986
+    },
+    "2026": {
+      "weeks": 51,
+      "carry": 7.2335,
+      "original": 7.5053,
+      "optical": 7.533,
+      "geometry": 7.1595,
+      "coverage": 7.5584
+    }
+  },
+  "gain_interval": [
+    0.0845,
+    0.391
+  ],
+  "through": "2026-12-18",
+  "scores": {
+    "weeks": 103,
+    "carry": 4.9099,
+    "original": 4.9728,
+    "optical": 4.9316,
+    "geometry": 4.7453,
+    "coverage": 5.0039
+  },
+  "supported": {
+    "weeks": 54,
+    "carry": 5.5478,
+    "original": 5.6115,
+    "optical": 5.442,
+    "geometry": 5.2383,
+    "coverage": 5.6394
+  },
+  "latest": {
+    "target": "2027-01-01",
+    "origin": "2026-12-18",
+    "actual": null,
+    "carry": 80.87,
+    "geometry_hubs": 1,
+    "original": 81.26733394238097,
+    "optical": 81.1778866311202,
+    "geometry": 81.26158297631272,
+    "coverage": 81.48627495597277
+  },
+  "hubs": {
+    "Cushing": {
+      "scenes": 48,
+      "readings": 0,
+      "accepted": 0,
+      "optical": 47,
+      "last": null
+    },
+    "Houston": {
+      "scenes": 45,
+      "readings": 0,
+      "accepted": 0,
+      "optical": 43,
+      "last": null
+    },
+    "Rotterdam": {
+      "scenes": 47,
+      "readings": 52,
+      "accepted": 14,
+      "optical": 17,
+      "last": {
+        "day": "2026-12-17",
+        "available": "2027-01-03",
+        "contrast": 0.22021,
+        "provisional": true,
+        "count": 4,
+        "range": [
+          389501,
+          1056056,
+          1722612
+        ],
+        "fraction": 0.750195227617776
+      }
+    },
+    "Fujairah": {
+      "scenes": 48,
+      "readings": 21,
+      "accepted": 15,
+      "optical": 48,
+      "last": {
+        "day": "2026-12-13",
+        "available": "2027-01-03",
+        "contrast": -0.21294,
+        "provisional": true,
+        "count": 3,
+        "range": [
+          0,
+          301708,
+          778429
+        ],
+        "fraction": 0.28971677917123506
+      }
+    },
+    "Singapore": {
+      "scenes": 47,
+      "readings": 0,
+      "accepted": 0,
+      "optical": 37,
+      "last": null
+    }
+  }
+}

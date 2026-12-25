@@ -20,7 +20,7 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px;text
 </style>
 <header><strong><em>◉</em> PETROSCOPE</strong><nav><small id=status>Loading observations</small><button id=sync>↻ Sync</button></nav></header>
 <h1>Global tank observatory</h1>
-<div class=row><p id=totals>Loading five storage hubs…</p><a href="#record">Forecast outcomes ↓</a></div>
+<div class=row><p id=totals>Loading five storage hubs…</p><a href="#volume">Volume experiment ↓</a> · <a href="#record">Forecast outcomes ↓</a></div>
 <section id=atlas><div><div id=earth aria-label="Choose a storage hub on the world map"></div>
 <small>Natural Earth · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="/registry.json" download>Tank registry ↓</a></small></div>
 <div><small>SELECT HUB &nbsp; / &nbsp; OIL TAGS • TOTAL</small><div id=hubs></div></div></section>
@@ -36,6 +36,16 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px;text
 <section><div class=row><h2 id=label></h2><select id=day aria-label="Brightness observation date"></select></div>
 <div id=bars></div><div class=row><small id=first></small><small id=end></small></div><p id=value></p>
 <small>Mean RGB intensity, 0–255. Clouds, sunlight and alignment can change brightness. This is not an inventory measurement.</small></section></aside></main>
+<section id=volume style="margin-bottom:18px">
+<div class=row><h2>Satellite volume experiment</h2><a href="https://github.com/Kulraj69/petroscope/blob/main/VOLUME.md">Method &amp; limits ↗</a></div>
+<p>These scenarios assume floating roofs. They cover only the tanks with detectable shadow edges in each sample. Actual fill levels and hub totals remain unknown.</p>
+<small id=vstatus>Loading satellite results…</small>
+<div style="overflow:auto"><table><thead><tr><th>Hub</th><th>Scenes</th><th>Last usable image</th><th>Tanks in sample</th><th>Scenario · bbl</th><th>Sensitivity · bbl</th></tr></thead><tbody id=vrows></tbody></table></div>
+<p>Ranges vary the shadow edge by one pixel and assume 12–24 m heights where unknown. Fujairah uses mapped 18 m heights. A dash means insufficient evidence. * Provisional scenes are excluded from forecasts.</p>
+<div class=row><h2>WTI replay · mean absolute error</h2><a href="https://github.com/Kulraj69/petroscope/blob/main/monitoring/volume_replay.csv">Weekly estimates ↗</a></div>
+<div style="overflow:auto"><table><thead><tr><th>Period</th><th>Weeks</th><th>Last price</th><th>Original</th><th>Optical</th><th>Coverage only</th><th>Geometry</th></tr></thead><tbody id=vmetrics></tbody></table></div>
+<p id=vnote></p><small>USD per barrel · Lower is better. This exploratory replay uses revised data. The original model remains the default.</small>
+</section>
 <section id=record><div class=row><h2>Forecasts &amp; actual outcomes</h2><a href="https://github.com/Kulraj69/petroscope/blob/main/RESULTS.md">Full scorecard ↗</a></div>
 <p id=summary></p><div id=results><table><thead><tr><th>Series</th><th>Issued UTC</th><th>Week ending</th><th>Forecast</th><th>Actual</th><th>Abs. error</th><th>vs last value</th></tr></thead><tbody id=rows></tbody></table></div>
 <p>WTI in USD per barrel · Cushing stocks in million barrels. Pending forecasts settle when the matching EIA observation arrives. A win means less error than carrying forward the last observed value.</p>

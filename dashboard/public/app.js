@@ -157,6 +157,7 @@ async function feed(file){
  catch{return read('https://raw.githubusercontent.com/Kulraj69/petroscope/main/monitoring/'+file+'.json')}
 }
 async function sync(){
+ refreshVolume()
  if(scene)select(hub,true)
  say('status','Checking public feeds…')
  const [c,o]=await Promise.allSettled([feed('current'),feed('outcomes')])
@@ -171,3 +172,27 @@ Promise.allSettled([read('/snapshot.json').then(render),read('/outcomes.json').t
 setInterval(()=>{if(!document.hidden)sync()},3600000)
 
 read('/registry.json').then(r=>{registry=r;atlas()}).catch(()=>say('totals','Registry unavailable'))
+async function refreshVolume(){
+ let d,source='Updated feed'
+ try{d=await read('/volume-live.json')}
+ catch{
+  try{d=await read('https://raw.githubusercontent.com/Kulraj69/petroscope/main/monitoring/volume.json')}
+  catch{source='Saved snapshot';d=await read('/volume.json')}
+ }
+ const add=(id,items)=>{
+  const tr=$(id).insertRow()
+  for(const value of items)tr.insertCell().textContent=value
+ }
+ $('vrows').replaceChildren();$('vmetrics').replaceChildren()
+ say('vstatus',source+' · WTI outcomes through '+d.through)
+ const fmt=v=>v.toLocaleString('en-US')
+ for(const [name,h] of Object.entries(d.hubs)){
+  const r=h.last
+  add('vrows',[name,h.scenes,r?r.day+(r.provisional?'*':''):'—',r?.count??'—',r?fmt(r.range[1]):'—',r?fmt(r.range[0])+' – '+fmt(r.range[2]):'—'])
+ }
+ for(const [label,r] of [...Object.entries(d.years),['All weeks',d.scores],['Geometry available',d.supported]]){
+  add('vmetrics',[label,r.weeks,...['carry','original','optical','coverage','geometry'].map(k=>r[k]?.toFixed(3)??'—')])
+ }
+ const gain=100*(1-d.scores.geometry/d.scores.original)
+ say('vnote','Geometry error was '+Math.abs(gain).toFixed(1)+'% '+(gain>=0?'lower':'higher')+' than the original model in replay. Only '+d.supported.weeks+' of '+d.scores.weeks+' weeks had a recent geometry input.')
+}
