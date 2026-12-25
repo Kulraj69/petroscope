@@ -39,7 +39,7 @@ def publish():
     frozen=json.loads(output.read_text())['first_seen'] if output.exists() else {}
     rows=[]
     for folder in sorted(Path('runs').iterdir(),reverse=True):
-        for file in ['issued.json','extended.json']:
+        for file in ['issued.json','extended.json','satellite.json']:
             path=folder/file
             if path.exists():
                 rows.extend(score(r,observations,frozen,now) for r in json.loads(path.read_text()))

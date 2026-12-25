@@ -14,6 +14,8 @@ WTI is the weekly average in USD per barrel. Stocks are Cushing ending inventory
 | Stocks extended | 0 | 1 | 0 | 0 | 0 | — | — |
 | WTI | 0 | 1 | 0 | 0 | 0 | — | — |
 | WTI extended | 0 | 1 | 0 | 0 | 0 | — | — |
+| WTI geometry | 0 | 1 | 0 | 0 | 0 | — | — |
+| WTI optical | 0 | 1 | 0 | 0 | 0 | — | — |
 
 ## All forecasts
 
@@ -21,6 +23,8 @@ WTI is the weekly average in USD per barrel. Stocks are Cushing ending inventory
 |---|---|---|---:|---:|---:|---:|---|
 | 2027-01-01 | WTI | 2026-12-24 13:33 | 81.267 | 80.870 | — | — | Pending |
 | 2027-01-01 | WTI extended | 2026-12-24 14:29 | 81.399 | 80.870 | — | — | Pending |
+| 2027-01-01 | WTI geometry | 2026-12-24 20:06 | 81.262 | 80.870 | — | — | Pending |
+| 2027-01-01 | WTI optical | 2026-12-24 20:06 | 81.178 | 80.870 | — | — | Pending |
 | 2026-12-25 | Stocks | 2026-12-24 13:33 | 25.878 | 25.452 | — | — | Pending |
 | 2026-12-25 | Stocks extended | 2026-12-24 14:29 | 25.844 | 25.452 | — | — | Pending |
 

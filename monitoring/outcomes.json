@@ -40,6 +40,28 @@
       "forecast": 25.84357773159534,
       "actual": null,
       "status": "Pending"
+    },
+    {
+      "series": "WTI geometry",
+      "issued": "2026-12-24T20:06:56.555301+00:00",
+      "origin": "2026-12-18",
+      "target": "2027-01-01",
+      "base": 80.87,
+      "forecast": 81.26158297631272,
+      "actual": null,
+      "geometry_hubs": 1,
+      "status": "Pending"
+    },
+    {
+      "series": "WTI optical",
+      "issued": "2026-12-24T20:06:56.555301+00:00",
+      "origin": "2026-12-18",
+      "target": "2027-01-01",
+      "base": 80.87,
+      "forecast": 81.1778866311202,
+      "actual": null,
+      "geometry_hubs": 1,
+      "status": "Pending"
     }
   ]
 }

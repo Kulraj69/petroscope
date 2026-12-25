@@ -1,6 +1,8 @@
 # PETROSCOPE
 
 Open-source research on weekly crude oil prices, Cushing inventories and optical changes at 741 storage tanks in Cushing, Houston, Rotterdam, Fujairah and Singapore. Compare forecasts with observed outcomes and reproduce the historical experiments on a CPU.
+[Satellite volume experiment and backtest](VOLUME.md) · [Weekly comparisons](monitoring/volume_replay.csv)
+
 
 [Interactive world map](https://petroscope-cushing.kulraj-1343.chatgpt.site) · [Coverage, data license and limitations](GLOBAL.md)
 
@@ -21,7 +23,7 @@ The daily job issues a separate extended model and publishes results in this rep
 
 ## Additional inputs
 
-The extended regression adds weekly changes in six US EIA series, the Brent minus WTI spread and a rough US flow balance (production plus imports less exports and refinery inputs). The balance excludes statistical adjustments and reserve transfers. Each week uses only observations through its labeled origin. Historical release timing and revisions remain limitations. Neither model uses satellite brightness.
+The extended regression adds weekly changes in six US EIA series, the Brent minus WTI spread and a rough US flow balance (production plus imports less exports and refinery inputs). The balance excludes statistical adjustments and reserve transfers. Each week uses only observations through its labeled origin. Historical release timing and revisions remain limitations. The original and extended regressions remain EIA-only. Separate experimental models test optical contrast and conditional roof geometry.
 
 | EIA series | Measure | Why track it |
 |---|---|---|

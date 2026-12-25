@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['monitor.py', 'hubs.py', '.github/workflows/observe.yml']
+    paths: ['monitor.py', 'hubs.py', 'volume.py', 'volume_replay.py', '.github/workflows/observe.yml']
 permissions:
   contents: write
 concurrency:
@@ -30,6 +30,13 @@ jobs:
         continue-on-error: true
         if: steps.eia.outcome == 'success'
         run: python signals.py
+      - id: volume
+        continue-on-error: true
+        run: python volume.py
+      - id: replay
+        continue-on-error: true
+        if: steps.eia.outcome == 'success'
+        run: python volume_replay.py --issue
       - run: python scorecard.py
       - run: cat RESULTS.md >> "$GITHUB_STEP_SUMMARY"
       - id: imagery
@@ -44,8 +51,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add weekly.csv monitoring/ RESULTS.md
           if [ -d runs ]; then
-            find runs -type f \( -name extended.json -o -name issued.json -o -name input.csv -o -name scenes.json \) -exec git add -f {} +
+            find runs -type f \( -name satellite.json -o -name extended.json -o -name issued.json -o -name input.csv -o -name scenes.json \) -exec git add -f {} +
           fi
           git diff --cached --quiet || (git commit -m "Refresh Cushing observations and EIA estimates" && git push)
-      - if: steps.eia.outcome == 'failure' || steps.signals.outcome == 'failure' || steps.imagery.outcome == 'failure' || steps.hubs.outcome == 'failure'
+      - if: steps.eia.outcome == 'failure' || steps.signals.outcome == 'failure' || steps.imagery.outcome == 'failure' || steps.hubs.outcome == 'failure' || steps.volume.outcome == 'failure' || steps.replay.outcome == 'failure'
         run: exit 1
