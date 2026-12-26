@@ -135,6 +135,12 @@ function render(d){
 function results(d){
  const rows=d.forecasts
  const done=rows.filter(r=>Number.isFinite(r.error))
+ const latest=rows.filter(r=>r.series==='WTI lagged daily').sort((a,b)=>b.target.localeCompare(a.target))[0]
+ say('settled',done.length+' / '+rows.length)
+ if(latest){
+  say('issued','$'+latest.forecast.toFixed(2)+' / bbl')
+  say('issueDate',latest.target+' · '+latest.status+' · issued '+latest.issued.slice(0,10))
+ }
  say('summary',done.length+' scored · '+rows.filter(r=>r.status==='Pending').length+' pending · '+done.filter(r=>r.status==='Win').length+' wins')
  $('rows').replaceChildren()
  const fmt=n=>Number.isFinite(n)?n.toFixed(3):'—'
@@ -157,7 +163,7 @@ async function feed(file){
  catch{return read('https://raw.githubusercontent.com/Kulraj69/petroscope/main/monitoring/'+file+'.json')}
 }
 async function sync(){
- refreshVolume()
+ radarPanel();refreshVolume()
  if(scene)select(hub,true)
  say('status','Checking public feeds…')
  const [c,o]=await Promise.allSettled([feed('current'),feed('outcomes')])
@@ -212,4 +218,50 @@ async function refreshVolume(){
  }
  const gain=100*(1-d.scores.geometry/d.scores.original)
  say('vnote','Geometry error was '+Math.abs(gain).toFixed(1)+'% '+(gain>=0?'lower':'higher')+' than the original model in replay. Only '+d.supported.weeks+' of '+d.scores.weeks+' weeks had a recent geometry input.')
+}
+
+async function radarPanel(){
+ let d,mode='Public feed'
+ try{d=await read('/radar-live.json')}catch{
+  mode='Saved snapshot'
+  try{d=await read('/radar.json')}catch{say('sarstatus','Radar feed unavailable');return}
+ }
+ const grid=$('sargrid'),checks=$('checks')
+ grid.replaceChildren();checks.replaceChildren()
+ let total=0
+ for(const [name,{series,latest}] of Object.entries(d.hubs)){
+  total+=series.length
+  const btn=document.createElement('button')
+  const y=series.map(r=>r[1]),low=Math.min(...y),span=Math.max(...y)-low||1
+  const path=y.map((v,i)=>[i*160/Math.max(1,y.length-1),52-48*(v-low)/span].join(',')).join(' ')
+  btn.innerHTML='<strong></strong><small></small><svg viewBox="0 0 160 56" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#87efd4" stroke-width="1.8" points="'+path+'"/></svg><small></small>'
+  btn.firstChild.textContent=name
+  btn.children[1].textContent=latest.day
+  btn.lastChild.textContent=series.length+' scenes · '+latest.tanks+' tanks'
+  btn.title='Latest log contrast '+latest.contrast+' · orbit '+latest.orbit
+  btn.onclick=()=>{if(registry){select(name);$('atlas').scrollIntoView()}}
+  grid.append(btn)
+ }
+ say('scenes',total)
+ say('sarstatus',mode+' · Latest sample date and usable tank count per hub')
+ function compare(title,labels,values,unit){
+  const box=document.createElement('div');checks.append(box)
+  const h=document.createElement('h3');h.textContent=title;box.append(h)
+  if(!values){box.append('Awaiting matched observations');return}
+  const scale=Math.max(...values,0.001)
+  values.forEach((v,i)=>{
+   const line=document.createElement('div');line.className='track'
+   const label=document.createElement('span');label.textContent=labels[i]
+   const bar=document.createElement('i');bar.style.width=48*v/scale+'%'
+   line.append(label,bar,v.toFixed(3));box.append(line)
+  })
+  const sub=document.createElement('small')
+  sub.textContent='Mean absolute error · '+unit+' · lower is better'
+  box.append(sub)
+ }
+ compare('WTI replay · '+d.all.weeks+' weeks',['Daily price','Daily + radar'],d.all.mae,'USD/bbl')
+ compare('Cushing · '+d.calibration.n+' checks',['Last stock','Radar fit'],d.calibration.mae?.slice().reverse(),'million bbl')
+ const note=document.createElement('p')
+ note.textContent='Historical estimates use assumed release delays. Radar remains experimental and does not change the issued daily-price forecast.'
+ checks.append(note)
 }
