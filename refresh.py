@@ -6,8 +6,8 @@ import xlrd
 from app import load
 
 
-def series(code):
-    url = f"https://www.eia.gov/dnav/pet/hist_xls/{code}w.xls"
+def series(code, frequency="w"):
+    url = f"https://www.eia.gov/dnav/pet/hist_xls/{code}{frequency}.xls"
     r = httpx.get(url, timeout=45, follow_redirects=True)
     r.raise_for_status()
     book = xlrd.open_workbook(file_contents=r.content)

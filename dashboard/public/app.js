@@ -183,6 +183,23 @@ async function refreshVolume(){
   const tr=$(id).insertRow()
   for(const value of items)tr.insertCell().textContent=value
  }
+ $('refrows').replaceChildren()
+ const audit=d.audit
+ if(audit){
+  const {all,anchor,calibration:c}=audit
+  const dollars=n=>'$'+n.toFixed(2)
+  say('dailycheck', (anchor?'Lagged daily WTI · '+dollars(anchor[1])+' for week ending '+d.latest.target+' using '+anchor[0]+'. ':'')+
+    (all.mae?all.n+' replay weeks · average absolute error '+dollars(all.mae[0])+' vs '+dollars(all.mae[1])+' with weekly carry. ':'')+'Uses newer prices. See the ledger for actual issuance.')
+  say('stockcheck', c.mae?'Cushing · '+c.n+' historical checks · inventory error '+c.mae[0]+'M barrels using contrast vs '+c.mae[1]+'M carrying the prior matched stock. Excluded from production.':'Insufficient matched inventory observations.')
+  for(const [city,[[lon,lat],stamp,res,type,provider]] of Object.entries(audit.imagery)){
+   const day=String(stamp)
+   add('refrows',[city,day.slice(0,4)+'-'+day.slice(4,6)+'-'+day.slice(6),res,provider+' · '+type,''])
+   const link=document.createElement('a')
+   link.href='https://livingatlas.arcgis.com/wayback/#map='+[lon,lat,18].join(',')
+   link.textContent='Wayback ↗';link.target='_blank';link.rel='noopener'
+   $('refrows').lastElementChild.lastElementChild.append(link)
+  }
+ }else{say('dailycheck','Checks unavailable for this refresh.');say('stockcheck','')}
  $('vrows').replaceChildren();$('vmetrics').replaceChildren()
  say('vstatus',source+' · WTI outcomes through '+d.through)
  const fmt=v=>v.toLocaleString('en-US')

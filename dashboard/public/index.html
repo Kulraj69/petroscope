@@ -36,6 +36,12 @@ table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px;text
 <section><div class=row><h2 id=label></h2><select id=day aria-label="Brightness observation date"></select></div>
 <div id=bars></div><div class=row><small id=first></small><small id=end></small></div><p id=value></p>
 <small>Mean RGB intensity, 0–255. Clouds, sunlight and alignment can change brightness. This is not an inventory measurement.</small></section></aside></main>
+<section id=audit style="margin-bottom:18px">
+<div class=row><h2>Price &amp; inventory checks</h2><a href="https://github.com/Kulraj69/petroscope/blob/main/CALIBRATION.md">Research notes ↗</a></div>
+<p id=dailycheck>Loading the latest replay…</p><p id=stockcheck></p>
+<div style="overflow:auto"><table><thead><tr><th>Reference point</th><th>Capture date</th><th>m / pixel</th><th>Source</th><th>Explore</th></tr></thead><tbody id=refrows></tbody></table></div>
+<small>Esri World Imagery metadata at one tank per hub. These dated views may vary across a hub. Rotterdam uses a mosaic. Monitoring uses separate Sentinel-2 scenes.</small>
+</section>
 <section id=volume style="margin-bottom:18px">
 <div class=row><h2>Satellite volume experiment</h2><a href="https://github.com/Kulraj69/petroscope/blob/main/VOLUME.md">Method &amp; limits ↗</a></div>
 <p>These scenarios assume floating roofs. They cover only the tanks with detectable shadow edges in each sample. Actual fill levels and hub totals remain unknown.</p>
