@@ -30,7 +30,7 @@ WTI is the weekly average in USD per barrel. Stocks are Cushing ending inventory
 | 2026-12-25 | Stocks | 2026-12-24 13:33 | 25.878 | 25.452 | — | — | Pending |
 | 2026-12-25 | Stocks extended | 2026-12-24 14:29 | 25.844 | 25.452 | — | — | Pending |
 
-A win means smaller absolute error than carrying the last reported value forward. Forecasts issued on or after the target Friday UTC are marked late and excluded. Pending means the target has no matching EIA row yet. The first value seen in the joint weekly file is frozen even if revised later. This may differ from the initial EIA release.
+A win means smaller absolute error than carrying the last reported value forward. WTI forecasts issued from Monday of the target week and stock estimates issued from the target Friday (UTC) are marked late and excluded. Pending means the target has no matching EIA row yet. The first value seen in the joint weekly file is frozen even if revised later. This may differ from the initial EIA release.
 
 ## Historical replay through 2026-12-18
 
