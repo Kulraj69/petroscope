@@ -132,7 +132,17 @@ function render(d){
  $('download').href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}))
  forecast()
 }
-function results(d){
+function results(d,saved=false){
+ const filter=$('seriesFilter'),prev=filter.value
+ filter.replaceChildren(new Option('All models',''))
+ for(const name of [...new Set(d.forecasts.map(r=>r.series))])filter.add(new Option(name,name))
+ if([...filter.options].some(o=>o.value===prev))filter.value=prev
+ const overdue=!d.checked||Date.now()-Date.parse(d.checked)>36*3600000
+ say('ledgerstate',(saved?'Saved snapshot':overdue?'Check overdue':'Ledger checked')+' · '+(d.checked?.slice(0,16).replace('T',' ')||'unknown')+' UTC · EIA through '+(d.through||'unknown'))
+ filter.onchange=()=>drawRecord(d)
+ drawRecord(d)
+}
+function drawRecord(d){
  const rows=d.forecasts
  const done=rows.filter(r=>Number.isFinite(r.error))
  const latest=rows.filter(r=>r.series==='WTI lagged daily').sort((a,b)=>b.target.localeCompare(a.target))[0]
@@ -141,12 +151,17 @@ function results(d){
   say('issued','$'+latest.forecast.toFixed(2)+' / bbl')
   say('issueDate',latest.target+' · '+latest.status+' · issued '+latest.issued.slice(0,10))
  }
- say('summary',done.length+' scored · '+rows.filter(r=>r.status==='Pending').length+' pending · '+done.filter(r=>r.status==='Win').length+' wins')
+ const selected=$('seriesFilter').value
+ const view=rows.filter(r=>!selected||r.series===selected)
+ const scored=view.filter(r=>Number.isFinite(r.error))
+ const avg=k=>(scored.reduce((s,r)=>s+r[k],0)/scored.length).toFixed(3)
+ const comparison=selected&&scored.length?' · MAE '+avg('error')+' vs '+avg('base_error')+' carrying forward':''
+ say('summary',scored.length+' scored · '+view.filter(r=>r.status==='Pending').length+' pending · '+view.filter(r=>r.status==='Late').length+' late · '+scored.filter(r=>r.status==='Win').length+' wins'+comparison)
  $('rows').replaceChildren()
  const fmt=n=>Number.isFinite(n)?n.toFixed(3):'—'
- for(const r of rows){
+ for(const r of view){
   const tr=$('rows').insertRow()
-  for(const val of [r.series,r.issued.slice(0,10),r.target,fmt(r.forecast),fmt(r.actual),fmt(r.error),r.status]){
+  for(const val of [r.series,r.issued.slice(0,10),r.target,fmt(r.forecast),r.interval?r.interval.low+' – '+r.interval.high:'—',fmt(r.base),fmt(r.actual),fmt(r.error),r.status]){
    const cell=tr.insertCell();cell.textContent=val
    if(val==='Win')cell.style.color='#8bedd0'
    if(val==='Pending'||val==='Loss')cell.style.color='#ffca7b'
@@ -174,7 +189,7 @@ async function sync(){
 for(const l of ['base','sent','wv'])$(l).onclick=()=>{layer=l;map()}
 $('tank').onchange=()=>{index=+$('tank').value;if(layer==='base')layer='sent';map();bars()}
 $('day').onchange=bars;$('market').onchange=forecast;$('sync').onclick=sync
-Promise.allSettled([read('/snapshot.json').then(render),read('/outcomes.json').then(results)]).then(sync)
+Promise.allSettled([read('/snapshot.json').then(render),read('/outcomes.json').then(d=>results(d,true))]).then(sync)
 setInterval(()=>{if(!document.hidden)sync()},3600000)
 
 read('/registry.json').then(r=>{registry=r;atlas()}).catch(()=>say('totals','Registry unavailable'))
@@ -191,6 +206,7 @@ async function refreshVolume(){
  }
  $('refrows').replaceChildren()
  const audit=d.audit
+ plotRange(audit?.uncertainty,source)
  if(audit){
   const {all,anchor,calibration:c}=audit
   const dollars=n=>'$'+n.toFixed(2)
@@ -264,4 +280,35 @@ async function radarPanel(){
  const note=document.createElement('p')
  note.textContent='Historical estimates use assumed release delays. Radar remains experimental and does not change the issued daily-price forecast.'
  checks.append(note)
+}
+
+function plotRange(u,source){
+ const svg=$('fan')
+ svg.replaceChildren()
+ if(!u?.checks?.length){say('hit','—');say('range','Historical range unavailable');return}
+ const a=u.checks,n=a.length,values=a.flatMap(r=>r.slice(1))
+ const min=Math.floor(Math.min(...values)/10)*10,max=Math.ceil(Math.max(...values)/10)*10
+ const x=i=>65+820*i/Math.max(n-1,1),y=v=>12+177*(max-v)/(max-min||1)
+ const pts=j=>a.map((r,i)=>x(i)+','+y(r[j]))
+ say('hit',(100*u.hits/n).toFixed(1)+'% inside')
+ say('range',source+' · '+u.hits+' of '+n+' weekly outcomes fell inside the daily model’s range. Each range uses 26–52 prior errors.')
+ const add=(tag,attrs,label)=>{
+  const el=document.createElementNS('http://www.w3.org/2000/svg',tag)
+  for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value)
+  if(label)el.textContent=label
+  svg.append(el);return el
+ }
+ for(let i=0;i<=3;i++){
+  const v=min+(max-min)*i/3
+  add('path',{d:'M65 '+y(v)+'H885',stroke:'#2a4153'})
+  add('text',{x:1,y:y(v)+6,fill:'#bfced9'},'$'+Math.round(v))
+ }
+ add('polygon',{points:pts(1).concat(pts(3).reverse()).join(' '),fill:'#396485',opacity:.57})
+ add('polyline',{points:pts(2).join(' '),fill:'none',stroke:'#93f7d7','stroke-width':3})
+ a.forEach(([day,lo,v,hi],i)=>{
+  const el=add('circle',{cx:x(i),cy:y(v),r:5,fill:v<lo||v>hi?'#ffad73':'transparent'})
+  const tip=document.createElementNS(svg.namespaceURI,'title')
+  tip.textContent=day+' · $'+v+' · range $'+lo+'–'+hi;el.append(tip)
+ })
+ for(const i of [0,Math.floor(n/2),n-1])add('text',{x:x(i),y:220,fill:'#bfced9','text-anchor':i===0?'start':i===n-1?'end':'middle'},a[i][0])
 }

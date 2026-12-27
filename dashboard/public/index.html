@@ -44,6 +44,12 @@ th{color:#b6ccdd;font-weight:500}td,th{border-color:#283946}tbody tr:hover{backg
 @media(max-width:800px){.metrics{grid-template-columns:1fr 1fr;gap:8px}.metric{padding:12px}.metric:first-child{grid-column:1/-1}
 #checks{grid-template-columns:1fr;gap:12px}#sargrid{grid-template-columns:repeat(2,minmax(0,1fr))}#sargrid button{padding:10px}
 #sargrid button:last-child{grid-column:1/-1}.jump{gap:12px}header nav{width:100%}aside{min-width:0}#earth button span{display:none}}
+
+#risk{margin-bottom:18px}#fan{display:block;width:100%;height:auto;max-height:300px}
+#risk .row{gap:14px}#risk h2{font-size:23px}#risk strong{color:#92efd2;font-size:24px;letter-spacing:-.04em}
+#risk small{color:#b9c8d6}#ledgerstate{color:#ffca7b}
+#record select{max-width:100%}#results th{position:sticky;top:0;background:#132332}
+@media(max-width:600px){#risk svg text{font-size:24px}#risk h2{font-size:19px}}
 </style>
 <header><strong><em>◉</em> PETROSCOPE</strong><nav><small id=status>Loading observations</small><button id=sync>↻ Sync</button></nav></header>
 <nav class=jump><a href="#atlas">Global map</a><a href="#radar">Radar lab</a><a href="#record">Outcomes</a><a href="#audit">Data sources</a><a href="#volume">Roof geometry</a></nav>
@@ -54,6 +60,12 @@ th{color:#b6ccdd;font-weight:500}td,th{border-color:#283946}tbody tr:hover{backg
 <div class=metric><small>RADAR SCENES</small><b id=scenes>—</b><small>Sentinel-1 · monthly</small></div>
 <div class=metric><small>SCORED / ISSUED</small><b id=settled>—</b><small>All live series</small></div>
 </div>
+<section id=risk>
+<div class=row><h2>How wide is the forecast range?</h2><strong id=hit>—</strong></div>
+<p id=range>Loading historical checks…</p>
+<svg id=fan viewBox="0 0 900 226" role=img aria-label="Historical WTI outcomes with rolling error range"></svg>
+<small><em>━ Actual WTI</em>　 ▧ Target 80% range　 <span style="color:#ffac71">● Outside</span>　 USD per barrel · historical replay</small>
+</section>
 <section id=atlas><div><div id=earth aria-label="Choose a storage hub on the world map"></div>
 <small>Natural Earth · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="/registry.json" download>Tank registry ↓</a></small></div>
 <div><small>SELECT HUB &nbsp; / &nbsp; OIL TAGS • TOTAL</small><div id=hubs></div></div></section>
@@ -93,7 +105,8 @@ th{color:#b6ccdd;font-weight:500}td,th{border-color:#283946}tbody tr:hover{backg
 <p id=vnote></p><small>USD per barrel · Lower is better. This exploratory replay uses revised data. The original model remains the default.</small>
 </section>
 <section id=record><div class=row><h2>Forecasts &amp; actual outcomes</h2><a href="https://github.com/Kulraj69/petroscope/blob/main/RESULTS.md">Full scorecard ↗</a></div>
-<p id=summary></p><div id=results><table><thead><tr><th>Series</th><th>Issued UTC</th><th>Week ending</th><th>Forecast</th><th>Actual</th><th>Abs. error</th><th>vs last value</th></tr></thead><tbody id=rows></tbody></table></div>
+<div class=row><label>Filter by model　<select id=seriesFilter><option value="">All models</option></select></label><a href="/outcomes-live.json">Ledger JSON ↗</a></div>
+<small id=ledgerstate></small><p id=summary></p><div id=results><table><thead><tr><th>Series</th><th>Issued UTC</th><th>Week ending</th><th>Forecast</th><th>80% range</th><th>Previous</th><th>Actual</th><th>Abs. error</th><th>vs last value</th></tr></thead><tbody id=rows></tbody></table></div>
 <p>WTI in USD per barrel · Cushing stocks in million barrels. Pending forecasts settle when the matching EIA observation arrives. A win means less error than carrying forward the last observed value.</p>
 <small>Historical comparisons · <a href="https://github.com/Kulraj69/petroscope/blob/main/research/README.md">2025 weekly replay ↗</a></small></section>
 <footer>US EIA · USDA NAIP via USGS · Copernicus Sentinel-1 &amp; Sentinel-2 via Microsoft Planetary Computer · Esri World Imagery / Vantor

@@ -62,6 +62,19 @@
       "actual": null,
       "geometry_hubs": 1,
       "status": "Pending"
+    },
+    {
+      "series": "WTI lagged daily",
+      "issued": "2026-12-26T21:42:46.364520+00:00",
+      "origin": "2026-12-18",
+      "target": "2027-01-01",
+      "base": 80.87,
+      "forecast": 84.47,
+      "actual": null,
+      "price_day": "2026-12-21",
+      "status": "Pending"
     }
-  ]
+  ],
+  "checked": "2026-12-27T21:33:12.077827+00:00",
+  "through": "2026-12-18"
 }

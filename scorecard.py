@@ -1,5 +1,5 @@
 """Score dated forecasts against the first matching observation we collect."""
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta, date
 from pathlib import Path
 from statistics import mean
 import json
@@ -11,7 +11,8 @@ def score(row, observations, frozen, now):
     kind = r['series'].split()[0]
     target = r['target']
     key = kind+' '+target
-    if datetime.fromisoformat(r['issued']).astimezone(timezone.utc).date().isoformat()>=target:
+    cutoff = date.fromisoformat(target) - timedelta(days=4 if kind == 'WTI' else 0)
+    if datetime.fromisoformat(r['issued']).astimezone(timezone.utc).date() >= cutoff:
         r['status']='Late'
         return r
     if target in observations:
@@ -24,6 +25,8 @@ def score(row, observations, frozen, now):
     a,b = abs(v-r['forecast']),abs(v-r['base'])
     r.update(actual=v,seen=frozen[key]['seen'],error=a,base_error=b,
              status='Win' if a<b else 'Loss' if a>b else 'Tie')
+    if r.get('interval'):
+        r['covered'] = r['interval']['low'] <= v <= r['interval']['high']
     return r
 
 
@@ -43,7 +46,7 @@ def publish():
             path=folder/file
             if path.exists():
                 rows.extend(score(r,observations,frozen,now) for r in json.loads(path.read_text()))
-    output.write_text(json.dumps(dict(first_seen=frozen,forecasts=rows),indent=2))
+    output.write_text(json.dumps(dict(first_seen=frozen,forecasts=rows,checked=now,through=str(dates[-1])),indent=2))
     lines=['# PETROSCOPE | Forecast record','',
            '[2025 historical replay](research/README.md) · [Weekly predictions](research/2025.csv)','',
            f'Latest joint EIA week **{dates[-1]}** · [Machine-readable record](monitoring/outcomes.json) · [Archived issues](runs)','',
@@ -63,7 +66,7 @@ def publish():
     for r in sorted(rows,key=lambda r:r['target'],reverse=True):
         lines.append('| '+' | '.join([r['target'],r['series'],r['issued'][:16].replace('T',' '),
                      fmt(r['forecast']),fmt(r['base']),fmt(r.get('actual')),fmt(r.get('error')),r['status']])+' |')
-    lines+=['','A win means smaller absolute error than carrying the last reported value forward. Forecasts issued on or after the target Friday UTC are marked late and excluded. Pending means the target has no matching EIA row yet. The first value seen in the joint weekly file is frozen even if revised later. This may differ from the initial EIA release.','']
+    lines+=['','A win means smaller absolute error than carrying the last reported value forward. WTI forecasts issued from Monday of the target week and stock estimates issued from the target Friday (UTC) are marked late and excluded. Pending means the target has no matching EIA row yet. The first value seen in the joint weekly file is frozen even if revised later. This may differ from the initial EIA release.','']
     replay=Path('monitoring/replay.json')
     if replay.exists():
         data=json.loads(replay.read_text())

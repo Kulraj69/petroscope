@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import numpy as np
 from app import load
+from uncertainty import assess, band
 from refresh import series
 
 ROOT=Path('monitoring')
@@ -53,7 +54,7 @@ def run(daily,issue=False):
     def metrics(sample):
         return dict(n=len(sample),mae=[round(float(np.mean([abs(r[j]-r[3]) for r in sample])),4) for j in [2,4]] if sample else None)
     point=anchor(daily,dates[-1])
-    report['audit']=dict(calibration=cal,history=rows,all=metrics(rows),
+    report['audit']=dict(calibration=cal,uncertainty=assess(rows),history=rows,all=metrics(rows),
         recent=metrics([r for r in rows if r[0]>='2026']),anchor=point,
         imagery=json.loads((ROOT/'references.json').read_text()))
     temp=ROOT/'volume.tmp'
@@ -66,7 +67,7 @@ def run(daily,issue=False):
     if (issue and point and (folder/'issued.json').exists() and not out.exists()
         and dates[-1]+timedelta(days=6)<=now.date()<date.fromisoformat(last['target'])-timedelta(days=4)):
         row=dict(series='WTI lagged daily',issued=now.isoformat(),origin=last['origin'],
-                 target=last['target'],base=last['carry'],forecast=point[1],actual=None,price_day=point[0])
+                 target=last['target'],base=last['carry'],forecast=point[1],actual=None,price_day=point[0],interval=band(rows,last['origin'],point[1]))
         with out.open('x') as f:
             json.dump([row],f,indent=2)
     print(report['audit']['all'],report['audit']['recent'],point,cal['n'],cal['mae'])

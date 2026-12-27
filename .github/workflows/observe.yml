@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['monitor.py', 'hubs.py', 'volume.py', 'volume_replay.py', 'upgrade.py', 'radar.py', '.github/workflows/observe.yml']
+    paths: ['monitor.py', 'hubs.py', 'volume.py', 'volume_replay.py', 'upgrade.py', 'radar.py', 'uncertainty.py', 'scorecard.py', '.github/workflows/observe.yml']
 permissions:
   contents: write
 concurrency:
