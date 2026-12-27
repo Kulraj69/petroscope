@@ -36,11 +36,21 @@ jobs:
       - id: replay
         continue-on-error: true
         if: steps.eia.outcome == 'success'
-        run: python volume_replay.py --issue
+        run: |
+          cp monitoring/volume.json "$RUNNER_TEMP/prior.json"
+          python volume_replay.py --issue
       - id: daily
         if: steps.replay.outcome == 'success'
         continue-on-error: true
-        run: python upgrade.py
+        run: |
+          for attempt in 1 2 3; do
+            if python upgrade.py && python -c "import json; assert json.load(open('monitoring/volume.json'))['audit']['uncertainty']['checks']"; then
+              exit 0
+            fi
+            sleep 5
+          done
+          cp "$RUNNER_TEMP/prior.json" monitoring/volume.json
+          exit 1
       - id: radar
         if: steps.daily.outcome == 'success'
         continue-on-error: true

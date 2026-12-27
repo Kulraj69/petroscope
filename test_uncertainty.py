@@ -25,3 +25,9 @@ class IntegrityTests(unittest.TestCase):
         row=dict(series='WTI lagged daily',forecast=80,base=77,interval=dict(low=75,high=85),
                  issued='2026-12-27T00:00:00+00:00',target='2027-01-01')
         self.assertTrue(score(row,{'2027-01-01':[85,0]}, {},'now')['covered'])
+
+    def test_numpy_serialization(self):
+        import json
+        import numpy as np
+        history=[[str(date(2025,1,3)+timedelta(weeks=i)),None,80,np.float64(85),None] for i in range(30)]
+        self.assertEqual(json.loads(json.dumps(assess(history)))['hits'],3)

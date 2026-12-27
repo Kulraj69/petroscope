@@ -20,4 +20,4 @@ def assess(history):
         limits = band(history, origin, prediction)
         if limits:
             checks.append([target, limits['low'], actual, limits['high']])
-    return dict(checks=checks, hits=sum(lo <= actual <= hi for _,lo,actual,hi in checks))
+    return dict(checks=checks, hits=sum(bool(lo <= actual <= hi) for _,lo,actual,hi in checks))
