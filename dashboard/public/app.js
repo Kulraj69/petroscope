@@ -206,7 +206,16 @@ async function refreshVolume(){
  }
  $('refrows').replaceChildren()
  const audit=d.audit
- plotRange(audit?.uncertainty,source)
+ let ranges=audit?.uncertainty,rangeSource=source
+ if(!ranges?.checks?.length){
+  for(const [url,label] of [['https://raw.githubusercontent.com/Kulraj69/petroscope/main/monitoring/volume.json','GitHub'],['/volume.json','Saved snapshot']]){
+   try{
+    ranges=(await read(url)).audit?.uncertainty
+    if(ranges?.checks?.length){rangeSource=label;break}
+   }catch{}
+  }
+ }
+ plotRange(ranges,rangeSource)
  if(audit){
   const {all,anchor,calibration:c}=audit
   const dollars=n=>'$'+n.toFixed(2)
