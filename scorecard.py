@@ -25,6 +25,8 @@ def score(row, observations, frozen, now):
     a,b = abs(v-r['forecast']),abs(v-r['base'])
     r.update(actual=v,seen=frozen[key]['seen'],error=a,base_error=b,
              status='Win' if a<b else 'Loss' if a>b else 'Tie')
+    if 'daily' in r:
+        r['daily_error']=abs(v-r['daily'])
     if r.get('interval'):
         r['covered'] = r['interval']['low'] <= v <= r['interval']['high']
     return r
@@ -42,7 +44,7 @@ def publish():
     frozen=json.loads(output.read_text())['first_seen'] if output.exists() else {}
     rows=[]
     for folder in sorted(Path('runs').iterdir(),reverse=True):
-        for file in ['issued.json','extended.json','satellite.json','anchor.json']:
+        for file in ['issued.json','extended.json','satellite.json','anchor.json','adaptive.json']:
             path=folder/file
             if path.exists():
                 rows.extend(score(r,observations,frozen,now) for r in json.loads(path.read_text()))
@@ -80,3 +82,4 @@ def publish():
 
 if __name__=='__main__':
     publish()
+

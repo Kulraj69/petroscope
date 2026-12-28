@@ -178,7 +178,7 @@ async function feed(file){
  catch{return read('https://raw.githubusercontent.com/Kulraj69/petroscope/main/monitoring/'+file+'.json')}
 }
 async function sync(){
- radarPanel();refreshVolume()
+ marketFlows();radarPanel();refreshVolume()
  if(scene)select(hub,true)
  say('status','Checking public feeds…')
  const [c,o]=await Promise.allSettled([feed('current'),feed('outcomes')])
@@ -320,4 +320,34 @@ function plotRange(u,source){
   tip.textContent=day+' · $'+v+' · range $'+lo+'–'+hi;el.append(tip)
  })
  for(const i of [0,Math.floor(n/2),n-1])add('text',{x:x(i),y:220,fill:'#bfced9','text-anchor':i===0?'start':i===n-1?'end':'middle'},a[i][0])
+}
+
+async function marketFlows(){
+ let d,label='Public feed'
+ try{d=await read('/flows-live.json')}catch{
+  label='Saved snapshot'
+  try{d=await read('/flows.json')}catch{say('flowstate','Market data unavailable');return}
+ }
+ say('flowstate',label+' · Transit week ending '+d.through+' · Checked '+d.checked.slice(0,10))
+ $('lanes').replaceChildren()
+ for(const [route,[n,,tons,delta]] of Object.entries(d.lanes)){
+  const tr=$('lanes').insertRow()
+  for(const value of [route,n,delta==null?'—':(delta>0?'+':'')+(100*delta).toFixed(1)+'%',(tons/1e6).toFixed(2)])tr.insertCell().textContent=value
+  if(delta!=null&&delta<=-.25)tr.cells[2].style.color='#ffac71'
+ }
+ const [week,run,use,,prev]=d.refinery
+ say('runs',week+' · '+(run/1000).toFixed(3)+'M bbl/day · '+use+'% utilization ('+(use>=prev?'+':'')+(use-prev).toFixed(1)+' pp)')
+ const c=d.curve
+ say('curve',c?c.day+' · '+c.contracts.join(' − ')+' · $'+c.spread.toFixed(2)+' / bbl · '+(c.spread>0?'Backwardation':c.spread<0?'Contango':'Flat')+' · TradingView · context only':'No matched quotes available')
+ $('compare').replaceChildren()
+ const values=Object.values(d.scores)
+ for(const [k,v] of Object.entries(d.scores)){
+  const line=document.createElement('div'),name=document.createElement('span'),bar=document.createElement('i'),value=document.createElement('b')
+  name.textContent=k;value.textContent=v.toFixed(4)
+  line.className='track'+(v===Math.min(...values)?' best':'')
+  bar.style.width=46*v/Math.max(...values)+'%'
+  line.append(name,bar,value);$('compare').append(line)
+ }
+ say('gain','Adaptive beat daily in '+d.wins+' of '+d.rows.length+' weeks · '+d.rows[0][0]+' to '+d.rows.at(-1)[0])
+ say('confidence','95% interval for savings per barrel: '+d.gain95.join(' to ')+' USD. '+(d.gain95[0]<=0&&d.gain95[1]>=0?'The improvement is uncertain. ':'')+'The daily model remains the benchmark.')
 }

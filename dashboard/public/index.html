@@ -50,9 +50,17 @@ th{color:#b6ccdd;font-weight:500}td,th{border-color:#283946}tbody tr:hover{backg
 #risk small{color:#b9c8d6}#ledgerstate{color:#ffca7b}
 #record select{max-width:100%}#results th{position:sticky;top:0;background:#132332}
 @media(max-width:600px){#risk svg text{font-size:24px}#risk h2{font-size:19px}}
+
+#flows{margin-bottom:18px}#flowpanes{display:grid;grid-template-columns:1.3fr 1fr;gap:30px}
+#flowpanes>div{min-width:0}#flowpanes h3{font-size:15px;margin:18px 0 6px}
+#flowpanes table{font-size:13px}#flowpanes td,#flowpanes th{padding:9px 5px}
+#flowpanes .track{margin:13px 0}#flowpanes .track span{width:90px}
+#flowpanes .track i{background:#7096b5}#flowpanes .track.best i{background:#8bedd0}
+#flowpanes .track b{font:14px monospace}#flowpanes p{font-size:14px}
+@media(max-width:850px){#flowpanes{grid-template-columns:1fr;gap:2px}}
 </style>
 <header><strong><em>◉</em> PETROSCOPE</strong><nav><small id=status>Loading observations</small><button id=sync>↻ Sync</button></nav></header>
-<nav class=jump><a href="#atlas">Global map</a><a href="#radar">Radar lab</a><a href="#record">Outcomes</a><a href="#audit">Data sources</a><a href="#volume">Roof geometry</a></nav>
+<nav class=jump><a href="#flows">Market flows</a><a href="#atlas">Global map</a><a href="#radar">Radar lab</a><a href="#record">Outcomes</a><a href="#audit">Data sources</a><a href="#volume">Roof geometry</a></nav>
 <h1>Oil storage &amp; WTI</h1>
 <p id=totals>Loading coverage…</p>
 <div class=metrics>
@@ -60,6 +68,17 @@ th{color:#b6ccdd;font-weight:500}td,th{border-color:#283946}tbody tr:hover{backg
 <div class=metric><small>RADAR SCENES</small><b id=scenes>—</b><small>Sentinel-1 · monthly</small></div>
 <div class=metric><small>SCORED / ISSUED</small><b id=settled>—</b><small>All live series</small></div>
 </div>
+<section id=flows>
+<div class=row><h2>Market flows</h2><a href="https://github.com/Kulraj69/petroscope/blob/main/FLOWS.md">Sources &amp; method ↗</a></div>
+<small id=flowstate>Checking sources…</small>
+<div id=flowpanes><div>
+<h3>Tanker transits</h3><div style="overflow:auto"><table><thead><tr><th>Route</th><th>7 days</th><th>vs 4w avg</th><th>Capacity · Mt</th></tr></thead><tbody id=lanes></tbody></table></div>
+<small>IMF PortWatch · vessel capacity includes non-crude tankers. Actual loads are unknown.</small>
+<h3>US refineries</h3><p id=runs></p><h3>WTI futures · delayed</h3><p id=curve></p>
+</div><div><h3>Historical forecast error · USD/bbl</h3><div id=compare></div>
+<p id=gain></p><small id=confidence></small>
+<p><a href="#record">See issued forecasts ↓</a></p>
+</div></div></section>
 <section id=risk>
 <div class=row><h2>How wide is the forecast range?</h2><strong id=hit>—</strong></div>
 <p id=range>Loading historical checks…</p>
