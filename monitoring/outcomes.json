@@ -1,6 +1,101 @@
 {
-  "first_seen": {},
+  "first_seen": {
+    "Stocks 2026-12-25": {
+      "value": 25.413,
+      "seen": "2026-12-31T14:47:16.139158+00:00"
+    }
+  },
   "forecasts": [
+    {
+      "series": "WTI",
+      "issued": "2026-12-31T14:46:56.590982+00:00",
+      "origin": "2026-12-25",
+      "target": "2027-01-08",
+      "base": 84.58,
+      "forecast": 84.38211693220362,
+      "actual": null,
+      "status": "Pending"
+    },
+    {
+      "series": "Stocks",
+      "issued": "2026-12-31T14:46:56.590982+00:00",
+      "origin": "2026-12-25",
+      "target": "2027-01-01",
+      "base": 25.413,
+      "forecast": 25.471979806690225,
+      "actual": null,
+      "status": "Pending"
+    },
+    {
+      "series": "WTI extended",
+      "issued": "2026-12-31T14:46:57.992988+00:00",
+      "origin": "2026-12-25",
+      "target": "2027-01-08",
+      "base": 84.58,
+      "forecast": 84.5260976669098,
+      "actual": null,
+      "status": "Pending"
+    },
+    {
+      "series": "Stocks extended",
+      "issued": "2026-12-31T14:46:57.992988+00:00",
+      "origin": "2026-12-25",
+      "target": "2027-01-01",
+      "base": 25.413,
+      "forecast": 25.563985611781103,
+      "actual": null,
+      "status": "Pending"
+    },
+    {
+      "series": "WTI geometry",
+      "issued": "2026-12-31T14:46:59.871192+00:00",
+      "origin": "2026-12-25",
+      "target": "2027-01-08",
+      "base": 84.58,
+      "forecast": 83.99958769340587,
+      "actual": null,
+      "geometry_hubs": 1,
+      "status": "Pending"
+    },
+    {
+      "series": "WTI optical",
+      "issued": "2026-12-31T14:46:59.871192+00:00",
+      "origin": "2026-12-25",
+      "target": "2027-01-08",
+      "base": 84.58,
+      "forecast": 84.42496117661278,
+      "actual": null,
+      "geometry_hubs": 1,
+      "status": "Pending"
+    },
+    {
+      "series": "WTI lagged daily",
+      "issued": "2026-12-31T14:47:04.297155+00:00",
+      "origin": "2026-12-25",
+      "target": "2027-01-08",
+      "base": 84.58,
+      "forecast": 82.42,
+      "actual": null,
+      "price_day": "2026-12-28",
+      "interval": {
+        "low": 71.25,
+        "high": 93.59,
+        "n": 52,
+        "through": "2026-12-25"
+      },
+      "status": "Pending"
+    },
+    {
+      "series": "WTI adaptive",
+      "origin": "2026-12-25",
+      "issued": "2026-12-31T14:47:14.974355+00:00",
+      "target": "2027-01-08",
+      "forecast": 81.99214,
+      "base": 84.58,
+      "daily": 82.42,
+      "actual": null,
+      "status": "Pending"
+    },
     {
       "series": "WTI",
       "issued": "2026-12-24T13:33:59.539374+00:00",
@@ -18,8 +113,11 @@
       "target": "2026-12-25",
       "base": 25.452,
       "forecast": 25.87848205417299,
-      "actual": null,
-      "status": "Pending"
+      "actual": 25.413,
+      "seen": "2026-12-31T14:47:16.139158+00:00",
+      "error": 0.46548205417299116,
+      "base_error": 0.03900000000000148,
+      "status": "Loss"
     },
     {
       "series": "WTI extended",
@@ -38,8 +136,11 @@
       "target": "2026-12-25",
       "base": 25.452,
       "forecast": 25.84357773159534,
-      "actual": null,
-      "status": "Pending"
+      "actual": 25.413,
+      "seen": "2026-12-31T14:47:16.139158+00:00",
+      "error": 0.4305777315953385,
+      "base_error": 0.03900000000000148,
+      "status": "Loss"
     },
     {
       "series": "WTI geometry",
@@ -75,6 +176,6 @@
       "status": "Pending"
     }
   ],
-  "checked": "2026-12-30T14:36:36.460768+00:00",
-  "through": "2026-12-18"
+  "checked": "2026-12-31T14:47:16.139158+00:00",
+  "through": "2026-12-25"
 }

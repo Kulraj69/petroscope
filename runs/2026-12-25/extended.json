@@ -1,0 +1,20 @@
+[
+  {
+    "series": "WTI extended",
+    "issued": "2026-12-31T14:46:57.992988+00:00",
+    "origin": "2026-12-25",
+    "target": "2027-01-08",
+    "base": 84.58,
+    "forecast": 84.5260976669098,
+    "actual": null
+  },
+  {
+    "series": "Stocks extended",
+    "issued": "2026-12-31T14:46:57.992988+00:00",
+    "origin": "2026-12-25",
+    "target": "2027-01-01",
+    "base": 25.413,
+    "forecast": 25.563985611781103,
+    "actual": null
+  }
+]

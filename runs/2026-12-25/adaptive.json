@@ -1,0 +1,12 @@
+[
+  {
+    "series": "WTI adaptive",
+    "origin": "2026-12-25",
+    "issued": "2026-12-31T14:47:14.974355+00:00",
+    "target": "2027-01-08",
+    "forecast": 81.99214,
+    "base": 84.58,
+    "daily": 82.42,
+    "actual": null
+  }
+]

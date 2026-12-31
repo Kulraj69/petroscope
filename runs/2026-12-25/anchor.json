@@ -1,0 +1,18 @@
+[
+  {
+    "series": "WTI lagged daily",
+    "issued": "2026-12-31T14:47:04.297155+00:00",
+    "origin": "2026-12-25",
+    "target": "2027-01-08",
+    "base": 84.58,
+    "forecast": 82.42,
+    "actual": null,
+    "price_day": "2026-12-28",
+    "interval": {
+      "low": 71.25,
+      "high": 93.59,
+      "n": 52,
+      "through": "2026-12-25"
+    }
+  }
+]

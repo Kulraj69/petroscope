@@ -1,0 +1,22 @@
+[
+  {
+    "series": "WTI geometry",
+    "issued": "2026-12-31T14:46:59.871192+00:00",
+    "origin": "2026-12-25",
+    "target": "2027-01-08",
+    "base": 84.58,
+    "forecast": 83.99958769340587,
+    "actual": null,
+    "geometry_hubs": 1
+  },
+  {
+    "series": "WTI optical",
+    "issued": "2026-12-31T14:46:59.871192+00:00",
+    "origin": "2026-12-25",
+    "target": "2027-01-08",
+    "base": 84.58,
+    "forecast": 84.42496117661278,
+    "actual": null,
+    "geometry_hubs": 1
+  }
+]
