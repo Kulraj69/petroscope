@@ -1,6 +1,6 @@
 {
-  "checked": 1798644940,
-  "public_digest": "28cb70730814507fb03942ab22bd8576d7cdcd25532b8ab0b946822b1cce6e54",
+  "checked": 1798677678,
+  "public_digest": "13af13f2acd99c34c19843ad36579d84d079d27e73cc44f3c39f847088880fa0",
   "rows": [
     {
       "evidence": "1ace0f31cfd7f441491c1e7f3c054193d795f549f7ebf7da7398cf438cc887d9",
@@ -17,6 +17,22 @@
       "storage": 0.27991505349995915,
       "target": "2027-01-08",
       "training": 0
+    },
+    {
+      "evidence": "aa8b9ea727bc0e00471616c40ef63f354e2e384ca4cd51dcd4cef4f5b35f4db2",
+      "issued": 1798677678,
+      "optical": {
+        "change": 2,
+        "checked": 1798641396,
+        "covered": 19,
+        "latest": "2026-12-24",
+        "prior": "2026-12-19"
+      },
+      "primary": 0.21930899289389855,
+      "start": "2027-01-09",
+      "storage": 0.2344605080454137,
+      "target": "2027-01-15",
+      "training": 0
     }
   ],
   "score": {
@@ -29,6 +45,6 @@
     "resolved": 0,
     "warmup": 12
   },
-  "status": "Waiting for another eligible issue",
+  "status": "Collecting optical examples",
   "version": "atlas-optical-v1"
 }
